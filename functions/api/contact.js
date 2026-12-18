@@ -26,7 +26,7 @@ export async function onRequest({ request }) {
   const resend = new Resend(process.env.RESEND_API_KEY);
 
   const { error } = await resend.emails.send({
-    from: "onboarding@resend.dev",
+    from: "support@krish544.com",
     to: CONTACT_INFO,
     replyTo: email,
     subject: `Contacting from krish544.com: ${name}`,
