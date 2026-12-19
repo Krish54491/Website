@@ -6,6 +6,7 @@ export default function SectionHeading({
   as: Tag = "h2",
   align = "left",
   className = "",
+  trackingtight = true,
 }: {
   title: string;
   eyebrow?: string;
@@ -13,6 +14,7 @@ export default function SectionHeading({
   as?: "h1" | "h2" | "h3";
   align?: "left" | "center";
   className?: string;
+  trackingtight?: boolean;
 }) {
   const sizes = {
     h1: "text-4xl sm:text-5xl lg:text-6xl",
@@ -28,7 +30,11 @@ export default function SectionHeading({
           {eyebrow}
         </p>
       )}
-      <Tag className={`font-bold tracking-tight ${sizes[Tag]}`}>{title}</Tag>
+      <Tag
+        className={`font-bold ${trackingtight ? "tracking-tight" : ""}${sizes[Tag]}`}
+      >
+        {title}
+      </Tag>
       {subtitle && (
         <p
           className={`mt-3 text-base text-muted-foreground sm:text-lg ${align === "center" ? "mx-auto" : ""} max-w-2xl`}

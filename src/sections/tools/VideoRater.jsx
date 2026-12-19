@@ -312,7 +312,7 @@ export function VideoRater() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="section-page mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
       <h1 className="text-center text-2xl font-bold sm:text-3xl">
         AI Video Rater
       </h1>

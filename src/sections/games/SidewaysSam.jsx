@@ -376,7 +376,7 @@ export const SidewaysSam = () => {
   // weird glitch where if you click the the left button it will jet you left and stay going to left - solved
   return (
     <>
-      <div className="flex flex-col items-center justify-normal mt-4">
+      <div className="flex flex-col items-center justify-normal pt-6 sm:pt-10">
         <h1 className="text-4xl font-bold mb-4">Sideways Sam</h1>
         <p className="text-center">
           In this game, Sam has to dodge rocks that I&apos;m throwing at him.

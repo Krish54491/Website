@@ -153,7 +153,7 @@ export const MouseGame = () => {
 
   return (
     <>
-      <div className="flex flex-col items-center justify-normal mt-4">
+      <div className="flex flex-col items-center justify-normal pt-6 sm:pt-10">
         <h1 className="text-4xl font-bold mb-4">Mouse Dodge</h1>
         <p className="text-xl mb-2 text-center">
           {cheater

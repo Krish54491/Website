@@ -72,9 +72,11 @@ export const ToDoList = () => {
     localStorage.setItem("UncompletedTasks", JSON.stringify(store));
   };
   return (
-    <>
+    <div className="section-page pt-6 sm:pt-10">
       <div className="flex flex-col justify-center items-center">
-        <h3 className="text-xl m-2">This is a To-Do List!</h3>
+        <h1 className="mx-2 mb-2 text-center text-2xl font-bold sm:text-3xl">
+          To-Do List
+        </h1>
         <input
           type="text"
           value={itemName}
@@ -110,6 +112,6 @@ export const ToDoList = () => {
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 };

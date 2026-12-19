@@ -17,6 +17,7 @@ export default function DailiesHome() {
           subtitle="Add some randomized daily quests to your life!"
           className="mt-10"
           align="center"
+          trackingtight={false}
         />
         <p className="w-11/12 md:w-3/4 lg:w-1/2 space-y-4 text-base leading-relaxed text-muted-foreground sm:text-lg whitespace-pre-line mx-auto text-center">
           Daily IRL is a Google Extension that lets you set tasks to be added

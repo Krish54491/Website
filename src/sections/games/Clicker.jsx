@@ -68,8 +68,8 @@ export const Clicker = () => {
 
   return (
     <>
-      <div className="flex flex-col items-center justify-center">
-        <h1 className="text-3xl font-bold text-center mt-4">
+      <div className="flex flex-col items-center justify-center pt-6 sm:pt-10">
+        <h1 className="text-3xl font-bold text-center">
           Clicker Game made in 75 minutes
         </h1>
         <h2 className="text-2xl text-center mt-2">

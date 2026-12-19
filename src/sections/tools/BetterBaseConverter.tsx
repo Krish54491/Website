@@ -104,10 +104,12 @@ export function BaseConverter() {
    Bases supported: 2-110
   */
   return (
-    <>
-      <div className="text-center my-2">
-        <h2 className="text-2xl font-bold my-2">Base Converter</h2>
-        <p className="">
+    <div className="section-page pt-6 sm:pt-10">
+      <div className="text-center mb-2">
+        <h1 className="text-center text-2xl font-bold sm:text-3xl">
+          Base Converter
+        </h1>
+        <p className="mt-3 mb-6 text-center text-muted-foreground">
           Convert numbers between any base, click out of the input field to see
           the result
         </p>
@@ -308,6 +310,6 @@ export function BaseConverter() {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

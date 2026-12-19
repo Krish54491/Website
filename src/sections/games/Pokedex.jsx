@@ -87,7 +87,8 @@ export const Pokedex = () => {
 
   return (
     <>
-      <div className="flex flex-row justify-center items-start m-4">
+      {/* the h1 has its own 1rem top margin, so this adds up to the same gap as the other pages */}
+      <div className="flex flex-row justify-center items-start mx-4 mb-4 pt-2 sm:pt-6">
         <h1 className="flex justify-center items-start my-4 text-xl">
           {" "}
           {pokemonFound === 0
