@@ -232,6 +232,7 @@ export function VideoRater() {
   const [phase, setPhase] = useState("idle"); // idle, waking, uploading, checking, rating
   const [percent, setPercent] = useState(0);
   const [job, setJob] = useState(null); // latest reply from /api/status
+  const [emailOffered, setEmailOffered] = useState(false); // stays true until the next video
   const [error, setError] = useState(null);
   const controller = useRef(null);
   const busy = phase !== "idle";
@@ -249,7 +250,14 @@ export function VideoRater() {
     const { signal } = controller.current;
     setError(null);
     setJob(null);
+    setEmailOffered(false);
     setPercent(0);
+
+    // the server stops offering once the wait gets short, but the box shouldn't vanish while someone is typing
+    const showStatus = (status) => {
+      setJob(status);
+      if (status.offer_email) setEmailOffered(true);
+    };
 
     try {
       setPhase("waking");
@@ -273,11 +281,11 @@ export function VideoRater() {
       }
 
       setPhase("rating");
-      setJob(current);
+      showStatus(current);
       while (current.status === "queued" || current.status === "processing") {
         await wait(1500);
         current = await call({ url: `/api/status/${current.job_id}`, signal });
-        setJob(current);
+        showStatus(current);
       }
       if (current.status === "error") throw new Error(current.error);
     } catch (err) {
@@ -398,7 +406,7 @@ export function VideoRater() {
                 Ready in {formatWait(job.estimated_seconds)}
               </p>
             )}
-            {phase === "rating" && job?.offer_email && (
+            {phase === "rating" && emailOffered && !job?.email_set && (
               <EmailForm jobId={job.job_id} />
             )}
             {phase === "rating" && job?.email_set && (
