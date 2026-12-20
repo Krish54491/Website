@@ -182,7 +182,7 @@ export const POSSIBLE_PLUSHES: {
   rarity: number; // num is amount of stars from 4-5, I love gacha games after all
   // 3 stars will be random pokemon!
 }[] = [
-  { path: "/Krish544 Icon.png", name: "jolteon", rarity: 4 },
+  { path: "/Krish544 Icon.webp", name: "jolteon", rarity: 4 },
   { path: Ampharos, name: "Ampharos", rarity: 4 },
   { path: Teto, name: "Kasane Teto", rarity: 5 }, // baguette girl
   { path: Miku, name: "Hatsune Miku", rarity: 4 },

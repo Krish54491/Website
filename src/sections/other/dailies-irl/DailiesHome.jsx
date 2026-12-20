@@ -1,6 +1,6 @@
 import SectionHeading from "../../../components/ui/SectionHeading";
 import { Link } from "react-router-dom";
-import DailiesLogo from "../../../assets/other/dailies-irl/Dailies IRL Logo.png";
+import DailiesLogo from "../../../assets/other/dailies-irl/Dailies IRL Logo.webp";
 export default function DailiesHome() {
   /*
     Quick description of Dailies IRL google Extension with links to it's

@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef } from "react";
-import realRock from "../../assets/games/Rock.png";
+import realRock from "../../assets/games/Rock.webp";
 const Sam = ({ x, y, w, h }) => {
   // Sam's character model
   const headSize = w * 0.5;

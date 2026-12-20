@@ -1,7 +1,7 @@
 import ToolsTransition from "../../components/transitions/ToolsTransition";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ItemGrid from "../../components/ui/ItemGrid";
-import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.png";
+import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.webp";
 import { tools } from "../config/toolsConfig";
 
 export default function Tools() {

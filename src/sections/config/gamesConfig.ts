@@ -43,7 +43,7 @@ export const games: Card[] = [
     description: "Connect four in row to win!",
     path: "/connectfour",
     darkThumbnail: () =>
-      import("../../assets/tools/thumbnails/Placeholder Image.png"),
+      import("../../assets/tools/thumbnails/Placeholder Image.webp"),
   },
   // TO-DO change thumbnails and add light mode ones
 ];

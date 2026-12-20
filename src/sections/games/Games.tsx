@@ -1,7 +1,7 @@
 import GamesTransition from "../../components/transitions/GamesTransition";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ItemGrid from "../../components/ui/ItemGrid";
-import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.png";
+import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.webp";
 import { games } from "../config/gamesConfig";
 
 export default function Games() {

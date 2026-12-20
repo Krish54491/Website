@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import cookie from "../../assets/games/cookie.png";
+import cookie from "../../assets/games/cookie.webp";
 
 const startTime = Date.now();
 

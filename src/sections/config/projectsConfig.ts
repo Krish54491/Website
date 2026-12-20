@@ -40,9 +40,9 @@ export type ProjectPage = {
 // 2. make ./projects/<path>.ts that default exports a ProjectPage
 // 3. add the <path> line to PROJECT_PAGES
 // Pages are lazy loaded so each case study is its own small chunk and only downloads when opened
-import PianoWizardsImage from "../../assets/projects/Piano Wizards.png";
-import ChipmunkImage from "../../assets/projects/Chipmunk.jpg";
-import DailiesIRL from "../../assets/other/dailies-irl/Dailies IRL Logo.png";
+import PianoWizardsImage from "../../assets/projects/Piano Wizards.webp";
+import ChipmunkImage from "../../assets/projects/Chipmunk.webp";
+import DailiesIRL from "../../assets/other/dailies-irl/Dailies IRL Logo.webp";
 export const PROJECT_CARDS: ProjectCard[] = [
   // order is from newest to oldest for now
   {

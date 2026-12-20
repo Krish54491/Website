@@ -3,7 +3,7 @@ export const HERO = {
   nickname: "Krish544",
   descriptor: "Fullstack Developer",
   tagline: "A Computer Engineer That Loves Coding Too Much",
-  avatar: "/Krish544 Icon.png",
+  avatar: "/Krish544 Icon.webp",
 };
 
 export const ABOUT: string[] = [
