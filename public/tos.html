@@ -1,0 +1,444 @@
+<!doctype html>
+<!-- Static copy of the krish544.com terms of service so it can be read with JavaScript disabled.
+     Keep in sync with src/sections/config/tosConfig.ts -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krish544 - Terms of Service</title>
+    <link rel="icon" type="image/png" href="/Krish544%20Icon.webp" />
+    <style>
+      /* Mirrors the home section palette from src/index.css */
+      :root {
+        color-scheme: light dark;
+        --background: oklch(0.98 0.008 95);
+        --foreground: oklch(0.18 0.018 300);
+        --muted-foreground: oklch(0.46 0.018 250);
+        --border: oklch(0.85 0.018 90);
+        --primary: #ffe5a3;
+        --primary-foreground: oklch(0.18 0.018 300);
+        --accent: #779bb6;
+        --accent-foreground: oklch(0.98 0.008 95);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: oklch(0.23 0.01 52.99);
+          --foreground: oklch(0.94 0.012 90);
+          --muted-foreground: #9ca5b8;
+          --border: oklch(0.34 0.035 300);
+          --primary: oklch(0.89 0.1 88.19);
+          --primary-foreground: oklch(0.35 0.05 296.43);
+          --accent: #20364b;
+          --accent-foreground: #7acbfa;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--muted-foreground);
+        font-family: "Source Serif 4", serif;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 2rem 16px 3rem;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2 {
+        color: var(--foreground);
+        font-family: "Source Code Pro", monospace;
+        line-height: 1.25;
+      }
+      h1 {
+        font-size: 1.875rem;
+        margin: 1.5rem 0 0.5rem;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 2.5rem 0 0.75rem;
+      }
+      a {
+        color: var(--foreground);
+        text-underline-offset: 2px;
+      }
+      .back {
+        display: inline-block;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        text-decoration: none;
+      }
+      .back:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .dates {
+        font-size: 0.875rem;
+        margin-top: 0;
+      }
+      ul {
+        padding-left: 1.5rem;
+      }
+      li + li {
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">&larr; Back to krish544.com</a>
+
+      <h1>Terms of Service</h1>
+      <p class="dates">
+        Effective date: December 22, 2026<br />
+        Last updated: December 22, 2026
+      </p>
+
+      <p>
+        These terms are an agreement between you and Krish Bharal ("we", "us"),
+        who runs krish544.com, including its games, tools, comments and accounts
+        ("the site"). By using the site or creating an account, you agree to
+        these terms. If you do not agree, do not use the site.
+      </p>
+
+      <section>
+        <h2>1. What these terms cover</h2>
+        <p>
+          These terms cover everything on krish544.com, whether or not you have
+          an account. Dailies IRL has its own terms at
+          <a href="https://krish544.com/dailies-irl/tos"
+            >https://krish544.com/dailies-irl/tos</a
+          >, which apply to that extension instead.
+        </p>
+        <p>
+          The site links to other websites and projects, some of them run by
+          other people. Their own terms apply there, and we are not responsible
+          for them.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Who can use the site</h2>
+        <p>
+          You must be at least 13 years old, or the minimum age to agree to
+          online terms in your country if that is higher. If you are under 18,
+          you need permission from a parent or guardian.
+        </p>
+        <p>
+          If we learn that someone under 13 has made an account, we will delete
+          it.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Your account</h2>
+        <p>
+          You can sign up with an email address and password, with a passkey, or
+          later add both. You agree to:
+        </p>
+        <ul>
+          <li>use an email address that belongs to you;</li>
+          <li>keep your password and passkey private and secure;</li>
+          <li>
+            not pretend to be someone else, or use a username that is offensive
+            or misleading;
+          </li>
+          <li>tell us if you think someone else has used your account.</li>
+        </ul>
+        <p>
+          You are responsible for what happens on your account unless it was
+          caused by our mistake. We may change a username that breaks these
+          terms.
+        </p>
+        <p>
+          There is currently no automatic way to recover an account. If you lose
+          every way you have to sign in, we may not be able to give you access
+          again.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. What we collect and why</h2>
+        <p>We only collect what the site needs to work:</p>
+        <ul>
+          <li>
+            Account details: your username, your email address if you give one,
+            and when your account was created and last changed.
+          </li>
+          <li>
+            Sign-in details: a one-way hash of your password made with bcrypt,
+            never the password itself, and your passkey's ID, public key and use
+            count. Your fingerprint, face or PIN never leaves your device.
+          </li>
+          <li>
+            Comments: what you write, the page it is on and when you posted it.
+            Comments and the username on them are public.
+          </li>
+          <li>
+            Game scores: your best scores and when you set them. They may be
+            shown publicly with your username if a leaderboard is added.
+          </li>
+          <li>Moderation: whether an account is banned from commenting.</li>
+          <li>
+            Messages: the name, email address and message you send with the
+            contact form.
+          </li>
+        </ul>
+        <p>
+          We use cookies only to keep you signed in and to complete a passkey
+          sign-in. Your browser's local storage also keeps things like scores
+          and your to-do list on your own device. We do not use advertising or
+          tracking cookies.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Who handles your information</h2>
+        <p>
+          We do not sell your personal information or share it for advertising.
+          These companies handle some of it for us so the site can run:
+        </p>
+        <ul>
+          <li>Cloudflare hosts the site and handles requests to it;</li>
+          <li>Supabase stores the account, comment and score database;</li>
+          <li>Resend delivers messages sent with the contact form;</li>
+          <li>
+            the hosting, email and AI services behind the video tools handle
+            what you give those tools, as explained in section 8.
+          </li>
+        </ul>
+        <p>
+          Some pages also load images, icons or data straight from other
+          services, such as jsDelivr and PokéAPI. Like any website you visit,
+          they can see your IP address and basic browser details.
+        </p>
+        <p>
+          We may also share information if the law requires it, or if it is
+          needed to protect someone's safety or the security of the site. No
+          website is perfectly secure, so we cannot guarantee that your
+          information will never be accessed without permission.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Deleting your account and your data</h2>
+        <p>
+          You can delete your account at any time from the Settings tab of your
+          account page. This permanently removes your account details, comments
+          and scores from our database and cannot be undone.
+        </p>
+        <p>
+          Copies may stay in our providers' backups or logs for a limited time,
+          and messages you sent us stay in our email until we delete them. You
+          can also ask for a copy of your information, or ask us to correct or
+          delete it, by emailing
+          <a href="mailto:support@krish544.com">support@krish544.com</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Comments and other things you post</h2>
+        <p>
+          What you post belongs to you. By posting it, you give us a free,
+          worldwide, non-exclusive permission to store it, show it on the site
+          and change how it is formatted. That permission ends when it is
+          deleted, apart from any copies in backups.
+        </p>
+        <p>
+          You are responsible for what you post, and you must have the right to
+          post it. We do not check comments before they appear, and they are not
+          our opinions.
+        </p>
+        <p>
+          Some words are filtered automatically, and posting the same comment
+          too many times can ban an account automatically. We may remove any
+          comment or stop anyone from commenting.
+        </p>
+      </section>
+
+      <section>
+        <h2>8. Video tools</h2>
+        <p>
+          Only give the video tools videos that you own or have permission to
+          use, and that everyone in them would be okay with you using. Do not
+          use them to impersonate anyone, mislead people or break the law.
+        </p>
+        <p>
+          Parts of what you submit, such as the transcript and screenshots, are
+          sent to outside AI services, which may use them for training. Do not
+          submit anything private or confidential. Each tool's page explains
+          what is sent and when files are deleted.
+        </p>
+        <p>
+          Ratings, translations and other AI results can be wrong. Check them
+          yourself before you rely on them.
+        </p>
+      </section>
+
+      <section>
+        <h2>9. Games and scores</h2>
+        <p>
+          Scores are for fun and have no cash value. Do not fake scores, cheat
+          with scripts or send changed data to the site. We may correct, remove
+          or reset any score, and a score may be lost.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. What you can't do</h2>
+        <p>You agree not to:</p>
+        <ul>
+          <li>break any law or anyone else's rights;</li>
+          <li>
+            post spam, or content that is hateful, harassing, threatening,
+            sexual, or that shares someone's private information;
+          </li>
+          <li>
+            try to get into another person's account or data, or parts of the
+            site that are not public;
+          </li>
+          <li>
+            attack, overload or disrupt the site, or try to get around its
+            limits, filters or bans;
+          </li>
+          <li>
+            use bots or scripts to make accounts, post comments or use the tools
+            in bulk;
+          </li>
+          <li>upload malware or anything meant to cause harm.</li>
+        </ul>
+        <p>
+          If you find a security problem, please report it privately to
+          <a href="mailto:support@krish544.com">support@krish544.com</a> and do
+          not use it or share it.
+        </p>
+      </section>
+
+      <section>
+        <h2>11. Who owns the site</h2>
+        <p>
+          The site's own code, writing and design belong to Krish Bharal, except
+          for parts that are under their own license. You can use the site for
+          yourself, but you may not copy it and present it as your own.
+        </p>
+        <p>
+          Pokémon and other characters, names and artwork belong to their
+          owners. This is a fan-made personal site and is not made, endorsed or
+          sponsored by them.
+        </p>
+        <p>
+          If you think something on the site uses your work without permission,
+          email <a href="mailto:support@krish544.com">support@krish544.com</a>
+          with a link to it, a description of your work and a way to contact
+          you, and we will look into it.
+        </p>
+      </section>
+
+      <section>
+        <h2>12. Ending use</h2>
+        <p>
+          You can stop using the site or delete your account at any time. We may
+          remove content, or limit, suspend or delete an account, if you break
+          these terms, if the law requires it or if it is needed to protect the
+          site or other people.
+        </p>
+        <p>
+          Sections 7, 11, 13, 14, 15, 16 and 18 still apply after you stop using
+          the site.
+        </p>
+      </section>
+
+      <section>
+        <h2>13. No warranty</h2>
+        <p>
+          The site is a free hobby project provided "AS IS" and "AS AVAILABLE",
+          without warranties of any kind, express or implied, including any
+          warranties of merchantability, fitness for a particular purpose, and
+          non-infringement. We do not promise that it will be uninterrupted,
+          error-free or secure, or that anything on it is accurate.
+        </p>
+        <p>
+          We may change, limit or shut down any part of the site at any time and
+          without notice. Keep your own copy of anything important.
+        </p>
+      </section>
+
+      <section>
+        <h2>14. Limitation of liability</h2>
+        <p>
+          To the fullest extent allowed by law, Krish Bharal will not be liable
+          for any indirect, incidental, special, consequential or punitive
+          damages, or any loss of data, scores, time, profits or goodwill,
+          arising from or related to your use of, or inability to use, the site.
+          In any case, our total liability for any claim related to the site
+          will not be more than the amount you paid us to use it in the 12
+          months before the claim, which is zero if you have not paid anything.
+        </p>
+        <p>
+          Some places do not allow some of these limits, so they may not all
+          apply to you. Nothing in these terms limits any rights you have under
+          the law that cannot be waived.
+        </p>
+      </section>
+
+      <section>
+        <h2>15. If your actions cause a claim against us</h2>
+        <p>
+          To the extent allowed by law, if someone makes a claim against Krish
+          Bharal because of something you posted or uploaded, or because you
+          broke these terms or the law, you agree to cover the reasonable costs
+          that result from it.
+        </p>
+      </section>
+
+      <section>
+        <h2>16. Governing law</h2>
+        <p>
+          These terms are governed by the laws of the State of Texas, United
+          States, without regard to its conflict-of-law rules, except where the
+          law where you live gives you the right to use your local laws or
+          courts.
+        </p>
+        <p>
+          If you have a problem with the site, please email us first so we can
+          try to fix it.
+        </p>
+      </section>
+
+      <section>
+        <h2>17. Changes to these terms</h2>
+        <p>
+          We may update these terms. The new version will be posted at this
+          address with a new "Last updated" date. If you keep using the site
+          after a change takes effect, you accept the new terms. If you do not
+          agree with a change, stop using the site and delete your account.
+        </p>
+      </section>
+
+      <section>
+        <h2>18. General</h2>
+        <p>
+          If any part of these terms can't be enforced, the rest still applies.
+          If we don't enforce a part of these terms, that doesn't mean we give
+          up the right to enforce it later. These terms are the whole agreement
+          between you and us about the site.
+        </p>
+      </section>
+
+      <section>
+        <h2>19. Contact</h2>
+        <p>
+          Krish Bharal,
+          <a href="mailto:support@krish544.com">support@krish544.com</a>,
+          <a href="https://krish544.com">https://krish544.com</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

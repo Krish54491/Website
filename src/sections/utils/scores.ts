@@ -44,6 +44,15 @@ export function useHighScore(key: string): number {
   return useSyncExternalStore(subscribe, () => getScore(key));
 }
 
+// same thing for a list of keys, gives the scores back in the same order
+export function useHighScores(keys: string[]): number[] {
+  // joined into a string because the snapshot has to be equal when nothing changed
+  const scores = useSyncExternalStore(subscribe, () =>
+    keys.map(getScore).join(),
+  );
+  return scores.split(",").map(Number);
+}
+
 export function saveScore(key: string, score: number) {
   if (score <= getScore(key)) return;
   setScore(key, score);

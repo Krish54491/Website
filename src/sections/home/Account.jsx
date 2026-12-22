@@ -1,26 +1,29 @@
+// profile page: username header on top, then a tab for game scores and one for settings
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
-import { createPasskey, getPasskey } from "../utils/webAuth.js";
-import { clearScores, sendAllScores } from "../utils/scores.ts";
-import ReactModal from "react-modal";
+import AccountSettings from "./account/AccountSettings.jsx";
+import GameStats, { useGamesPlayed } from "./account/GameStats.tsx";
+import { BadgeList } from "../../components/ui/Badge.tsx";
+import SectionHeading from "../../components/ui/SectionHeading.tsx";
+
+// the leaderboard can be its own tab here later, first one is the default
+const TABS = [
+  { id: "profile", label: "Profile" },
+  { id: "settings", label: "Settings" },
+];
 
 export default function Account() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [user, setUser] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const [modal, setModal] = useState(null);
-
-  const [newUsername, setNewUsername] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { played, total } = useGamesPlayed();
+  const tab =
+    TABS.find(({ id }) => id === searchParams.get("tab"))?.id ?? TABS[0].id;
 
   useEffect(() => {
     fetchUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function fetchUser() {
@@ -30,612 +33,87 @@ export default function Account() {
       if (data.success) {
         setUser(data);
       } else {
-        navigate("/login");
+        goToLogin();
       }
     } catch {
-      navigate("/login");
+      goToLogin();
     }
   }
 
-  function openModal(name) {
-    setError("");
-    setModal(name);
-    setNewUsername("");
-    setCurrentPassword("");
-    setNewPassword("");
-    setEmail("");
-    setPassword("");
-  }
-
-  async function handleChangeUsername(e) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(API_ROUTES.CHANGE_USERNAME, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ newUsername }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-        fetchUser();
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to change username");
-    }
-    setLoading(false);
-  }
-
-  async function handleChangePassword(e) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(API_ROUTES.PASSWORD_CHANGE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password: currentPassword,
-          newPassword,
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to change password");
-    }
-    setLoading(false);
-  }
-
-  async function handleChangePasskey() {
-    setLoading(true);
-    setError("");
-    try {
-      const passkey = await createPasskey();
-      const res = await fetch(API_ROUTES.PASSKEY_CHANGE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passkey }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-        fetchUser();
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Passkey registration failed");
-    }
-    setLoading(false);
-  }
-
-  async function handleAddPassword(e) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const passkey = await getPasskey();
-      const res = await fetch(API_ROUTES.PASSKEY_ADD_PASSWORD, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passkey, email, password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-        fetchUser();
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to add password");
-    }
-    setLoading(false);
-  }
-
-  async function handleAddPasskey(e) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const passkey = await createPasskey();
-      const res = await fetch(API_ROUTES.PASSWORD_ADD_PASSKEY, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passkey, password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-        fetchUser();
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to add passkey");
-    }
-    setLoading(false);
-  }
-
-  async function handleDeleteAccount(e) {
-    if (e) e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      let body;
-      if (user.hasPassword && user.hasPasskey) {
-        const passkey = await getPasskey();
-        body = { password, passkey };
-      } else if (user.hasPassword) {
-        body = { password };
-      } else {
-        const passkey = await getPasskey();
-        body = { passkey };
-      }
-      const res = await fetch(API_ROUTES.DELETE_ACCOUNT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (data.success) {
-        localStorage.setItem("loggedIn", "false");
-        clearScores();
-        navigate("/");
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to delete account");
-    }
-    setLoading(false);
-  }
-
-  async function handleLogout() {
-    const scoresSaved = await sendAllScores(); // has to happen while still logged in
-    try {
-      await fetch(API_ROUTES.LOGOUT, { method: "POST" });
-    } catch {
-      // ignore
-    }
-    localStorage.setItem("loggedIn", "false");
-    if (scoresSaved) clearScores(); // if they couldn't be saved keep them here so they aren't lost
-    navigate("/");
-  }
-  async function handleDeletePasskey() {
-    setLoading(true);
-    setError("");
-    try {
-      const passkey = await getPasskey();
-      const res = await fetch(API_ROUTES.PASSKEY_DELETE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passkey }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setModal(null);
-        fetchUser();
-      } else {
-        setError(data.message);
-      }
-    } catch {
-      setError("Failed to delete passkey");
-    }
-    setLoading(false);
+  function goToLogin() {
+    navigate("/login", { replace: true, state: { from: "/account" } });
   }
 
   if (!user) {
     return (
-      <div className="max-w-2xl mx-auto p-4 bg-card text-card-foreground rounded-lg shadow-md mt-8">
-        <p className="text-muted-foreground">Loading...</p>
+      <div
+        role="status"
+        aria-label="Loading account"
+        className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8"
+      >
+        <div className="h-36 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4 bg-card text-card-foreground rounded-lg shadow-md mt-8">
-      <h2 className="text-2xl font-bold text-foreground mb-4">Account</h2>
-      <p className="text-muted-foreground mb-2">
-        Username: <strong>{user.username}</strong>
-      </p>
-      <p className="text-muted-foreground mb-6">
-        Auth methods:{" "}
-        {[user.hasPassword && "Password", user.hasPasskey && "Passkey"]
-          .filter(Boolean)
-          .join(", ") || "None"}
-      </p>
-
-      {error && <p className="text-destructive mb-4">{error}</p>}
-
-      <div className="space-y-3">
-        <button
-          onClick={() => openModal("changeUsername")}
-          className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground text-center"
+    <div className="section-page mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+      <header className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-card p-5 text-center text-card-foreground shadow-lg sm:flex-row sm:p-8 sm:text-left">
+        <div
+          aria-hidden="true"
+          className="flex size-20 shrink-0 items-center justify-center rounded-full bg-primary font-(family-name:--section-heading) text-4xl font-bold text-primary-foreground uppercase sm:size-24"
         >
-          Change Username
-        </button>
+          {[...user.username][0]}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-bold wrap-anywhere sm:text-4xl">
+            {user.username}
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground sm:text-right">
+          <span className="block font-(family-name:--section-mono) text-3xl font-bold text-foreground">
+            {played}/{total}
+          </span>
+          games played
+        </p>
+      </header>
 
-        {user.hasPassword && (
-          <button
-            onClick={() => openModal("changePassword")}
-            className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground text-center"
+      <nav
+        aria-label="Account"
+        className="mt-6 mb-8 flex border-b border-border"
+      >
+        {TABS.map(({ id, label }) => (
+          <Link
+            key={id}
+            to={`/account?tab=${id}`}
+            replace
+            aria-current={tab === id ? "page" : undefined}
+            className={`-mb-px flex-1 border-b-2 px-5 py-3 text-center font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ring sm:flex-none ${tab === id ? "border-ring text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
-            Change Password
-          </button>
-        )}
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-        {user.hasPasskey && (
-          <button
-            onClick={() => openModal("changePasskey")}
-            className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground text-center"
-          >
-            Change Passkey
-          </button>
-        )}
-
-        {user.hasPasskey && !user.hasPassword && (
-          <button
-            onClick={() => openModal("addPassword")}
-            className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground text-center"
-          >
-            Add Password
-          </button>
-        )}
-
-        {user.hasPassword && !user.hasPasskey && (
-          <button
-            onClick={() => openModal("addPasskey")}
-            className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground text-center"
-          >
-            Add Passkey
-          </button>
-        )}
-        {user.hasPasskey && (
-          <button
-            onClick={() => openModal("deletePasskey")}
-            className="block w-full bg-destructive py-2 px-4 rounded-md shadow-lg hover:bg-destructive hover:text-destructive-foreground text-center text-destructive-foreground"
-          >
-            Delete Passkey
-          </button>
-        )}
-
-        <button
-          onClick={() => openModal("deleteAccount")}
-          className="block w-full bg-destructive py-2 px-4 rounded-md shadow-lg hover:bg-destructive hover:text-destructive-foreground text-center text-destructive-foreground"
-        >
-          Delete Account
-        </button>
-
-        <button
-          onClick={handleLogout}
-          className="block w-full bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted text-center"
-        >
-          Log Out
-        </button>
-      </div>
-
-      {/* Change Username Modal */}
-      <ReactModal
-        isOpen={modal === "changeUsername"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Change Username
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <form onSubmit={handleChangeUsername}>
-            <input
-              type="text"
-              value={newUsername}
-              onChange={(e) => setNewUsername(e.target.value)}
-              placeholder="New username"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground mb-4"
-            />
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        </div>
-      </ReactModal>
-
-      {/* Change Password Modal */}
-      <ReactModal
-        isOpen={modal === "changePassword"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Change Password
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Current password"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-            />
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password (min 8 characters)"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-            />
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-              >
-                Change Password
-              </button>
-            </div>
-          </form>
-        </div>
-      </ReactModal>
-
-      {/* Change Passkey Modal */}
-      <ReactModal
-        isOpen={modal === "changePasskey"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Change Passkey
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <p className="text-muted-foreground mb-4">
-            Click below to register a new passkey. Your browser will prompt you
-            to use your security key or biometric.
-          </p>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setModal(null)}
-              className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleChangePasskey}
-              disabled={loading}
-              className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-            >
-              {loading ? "Registering..." : "Register New Passkey"}
-            </button>
-          </div>
-        </div>
-      </ReactModal>
-
-      {/* Delete Passkey Modal */}
-      <ReactModal
-        isOpen={modal === "deletePasskey"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Delete Passkey
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <p className="text-muted-foreground mb-4">
-            Click below to delete your current passkey. Your browser will prompt
-            you to use your security key or biometric.
-          </p>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setModal(null)}
-              className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleDeletePasskey}
-              disabled={loading}
-              className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-            >
-              {loading ? "Deleting..." : "Delete Passkey"}
-            </button>
-          </div>
-        </div>
-      </ReactModal>
-
-      {/* Add Password Modal */}
-      <ReactModal
-        isOpen={modal === "addPassword"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Add Password
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <p className="text-muted-foreground mb-4">
-            First, register a passkey for identity verification. Then set your
-            email and password.
-          </p>
-          <form onSubmit={handleAddPassword} className="space-y-4">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-            />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password (min 8 characters)"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-            />
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-              >
-                {loading
-                  ? "Registering passkey..."
-                  : "Register Passkey & Add Password"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </ReactModal>
-
-      {/* Add Passkey Modal */}
-      <ReactModal
-        isOpen={modal === "addPasskey"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-foreground">
-            Add Passkey
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <form onSubmit={handleAddPasskey} className="space-y-4">
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Current password"
-              className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-            />
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-              >
-                {loading
-                  ? "Registering passkey..."
-                  : "Verify & Register Passkey"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </ReactModal>
-
-      {/* Delete Account Modal */}
-      <ReactModal
-        isOpen={modal === "deleteAccount"}
-        onRequestClose={() => setModal(null)}
-        className="fixed inset-0 flex items-center justify-center bg-black/50"
-        overlayClassName="fixed inset-0 bg-black/50"
-      >
-        <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg w-96">
-          <h3 className="text-xl font-bold mb-4 text-destructive">
-            Delete Account
-          </h3>
-          {error && <p className="text-destructive mb-4">{error}</p>}
-          <p className="text-muted-foreground mb-4">
-            This action is permanent and cannot be undone. All your data,
-            including comments, will be deleted.
-          </p>
-          <form onSubmit={handleDeleteAccount} className="space-y-4">
-            {user.hasPassword ? (
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password to confirm"
-                className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-              />
-            ) : (
-              <p className="text-muted-foreground">
-                Click below to verify with your passkey.
+      {tab === "settings" ? (
+        <AccountSettings user={user} refreshUser={fetchUser} />
+      ) : (
+        <div className="space-y-12">
+          <section>
+            <SectionHeading title="Game stats" />
+            <GameStats />
+          </section>
+          <section>
+            <SectionHeading title="Leaderboard" />
+            <div className="rounded-2xl border-2 border-dashed border-border p-8 text-center sm:p-12">
+              <p className="text-lg font-bold">Coming soon</p>
+              <p className="mt-2 text-muted-foreground">
+                See how your best scores compare to everyone else&apos;s.
               </p>
-            )}
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setModal(null)}
-                className="mr-2 bg-muted text-foreground py-2 px-4 rounded-md hover:bg-muted"
-              >
-                Cancel
-              </button>
-              {user.hasPassword ? (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="bg-destructive py-2 px-4 rounded-md hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50 text-destructive-foreground"
-                >
-                  {loading ? "Deleting..." : "Delete Account"}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleDeleteAccount}
-                  disabled={loading}
-                  className="bg-destructive py-2 px-4 rounded-md hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50 text-destructive-foreground"
-                >
-                  {loading ? "Deleting..." : "Delete Account"}
-                </button>
-              )}
             </div>
-          </form>
+          </section>
         </div>
-      </ReactModal>
+      )}
     </div>
   );
 }

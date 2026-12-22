@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
 import { createPasskey } from "../utils/webAuth.js";
-import { syncScores } from "../utils/scores.ts";
+import AuthCard from "./account/AuthCard.tsx";
+import TosContent from "./account/TosContent.tsx";
+import { useSignIn } from "./account/useSignIn.ts";
+import ActionButton from "../../components/ui/ActionButton.tsx";
+import FormField, { FormError } from "../../components/ui/FormField.tsx";
+import Modal from "../../components/ui/Modal.tsx";
 
 export default function Register() {
-  const navigate = useNavigate();
+  const { finishSignIn, linkState } = useSignIn();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [tosOpen, setTosOpen] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -31,9 +36,7 @@ export default function Register() {
       });
       const data = await res.json();
       if (data.success) {
-        localStorage.setItem("loggedIn", "true");
-        syncScores();
-        navigate("/");
+        finishSignIn();
       } else {
         setError(data.message);
       }
@@ -61,9 +64,7 @@ export default function Register() {
       });
       const data = await res.json();
       if (data.success) {
-        localStorage.setItem("loggedIn", "true");
-        syncScores();
-        navigate("/");
+        finishSignIn();
       } else {
         setError(data.message);
       }
@@ -74,84 +75,77 @@ export default function Register() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4 bg-card text-card-foreground rounded-lg shadow-md mt-8">
-      <h2 className="text-2xl font-bold text-foreground mb-4">
-        Create Account
-      </h2>
-
-      {error && <p className="text-destructive mb-4">{error}</p>}
-
-      <form onSubmit={handleRegister} className="space-y-4">
-        <input
-          type="text"
-          placeholder="Username (optional)"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-        />
-        <input
-          type="password"
-          placeholder="Password (min 8 characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
-        />
-
-        <label className="flex items-center space-x-2 text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="rounded-sm"
+    <>
+      <AuthCard
+        title="Create a Krish544 account"
+        passkeyLabel="Sign up with a passkey"
+        onPasskey={handlePasskeyRegister}
+        loading={loading}
+        footer={{
+          text: "Already have an account?",
+          label: "Sign in",
+          to: "/login",
+          state: linkState,
+        }}
+      >
+        <form onSubmit={handleRegister} className="space-y-5">
+          <FormError message={error} />
+          <FormField
+            label="Username"
+            hint="optional"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
           />
-          <span>
-            I agree to the{" "}
-            <Link
-              to="/tos"
-              className="text-foreground hover:underline"
-              target="_blank"
+          <FormField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <FormField
+            label="Password"
+            hint="8 characters or more"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+            <label className="flex cursor-pointer items-center gap-2 py-1">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="size-4 accent-ring"
+              />
+              I agree to the
+            </label>
+            <button
+              type="button"
+              onClick={() => setTosOpen(true)}
+              className="py-1 font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
             >
               Terms of Service
-            </Link>
-          </span>
-        </label>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-        >
-          Create Account
-        </button>
-      </form>
-
-      <div className="flex items-center my-6">
-        <div className="flex-1 border-t border-border"></div>
-        <span className="px-4 text-muted-foreground text-sm">or</span>
-        <div className="flex-1 border-t border-border"></div>
-      </div>
-
-      <button
-        onClick={handlePasskeyRegister}
-        disabled={loading}
-        className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 mb-6"
+            </button>
+          </div>
+          <ActionButton type="submit" disabled={loading} className="w-full">
+            Create account
+          </ActionButton>
+        </form>
+      </AuthCard>
+      <Modal
+        isOpen={tosOpen}
+        onClose={() => setTosOpen(false)}
+        title="Terms of Service"
+        size="lg"
       >
-        Register with Passkey
-      </button>
-
-      <p className="text-center text-muted-foreground">
-        Already have an account?{" "}
-        <Link to="/login" className="text-foreground hover:underline">
-          Login
-        </Link>
-      </p>
-    </div>
+        <TosContent />
+      </Modal>
+    </>
   );
 }

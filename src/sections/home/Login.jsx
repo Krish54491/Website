@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
 import { getPasskey } from "../utils/webAuth.js";
-import { syncScores } from "../utils/scores.ts";
+import AuthCard from "./account/AuthCard.tsx";
+import { useSignIn } from "./account/useSignIn.ts";
+import ActionButton from "../../components/ui/ActionButton.tsx";
+import FormField, { FormError } from "../../components/ui/FormField.tsx";
 
 export default function Login() {
-  const navigate = useNavigate();
+  const { finishSignIn, linkState } = useSignIn();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -23,9 +25,7 @@ export default function Login() {
       });
       const data = await res.json();
       if (data.success) {
-        localStorage.setItem("loggedIn", "true");
-        syncScores();
-        navigate("/");
+        finishSignIn();
       } else {
         setError(data.message);
       }
@@ -47,9 +47,7 @@ export default function Login() {
       });
       const data = await res.json();
       if (data.success) {
-        localStorage.setItem("loggedIn", "true");
-        syncScores();
-        navigate("/");
+        finishSignIn();
       } else {
         setError(data.message);
       }
@@ -60,49 +58,40 @@ export default function Login() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4 bg-card text-card-foreground rounded-lg shadow-md mt-8">
-      <h2 className="text-2xl font-bold text-foreground mb-4">Login</h2>
-
-      {error && <p className="text-destructive mb-4">{error}</p>}
-
-      <form onSubmit={handlePasswordLogin} className="space-y-4 mb-6">
-        <input
+    <AuthCard
+      title="Sign in to Krish544"
+      passkeyLabel="Sign in with a passkey"
+      onPasskey={handlePasskeyLogin}
+      loading={loading}
+      footer={{
+        text: "New here?",
+        label: "Create account",
+        to: "/register",
+        state: linkState,
+      }}
+    >
+      <form onSubmit={handlePasswordLogin} className="space-y-5">
+        <FormError message={error} />
+        <FormField
+          label="Email"
           type="email"
-          placeholder="Email"
+          autoComplete="email"
+          required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
         />
-        <input
+        <FormField
+          label="Password"
           type="password"
-          placeholder="Password"
+          autoComplete="current-password"
+          required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-2 border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring bg-inherit text-foreground"
         />
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-        >
-          Login with Password
-        </button>
+        <ActionButton type="submit" disabled={loading} className="w-full">
+          Sign in
+        </ActionButton>
       </form>
-
-      <button
-        onClick={handlePasskeyLogin}
-        disabled={loading}
-        className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 mb-6"
-      >
-        Login with Passkey
-      </button>
-
-      <p className="text-center text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link to="/register" className="text-foreground hover:underline">
-          Create one
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   );
 }

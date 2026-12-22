@@ -149,7 +149,9 @@ export default function Comments() {
           </button>
         ) : (
           <button
-            onClick={() => navigate("/login")}
+            onClick={() =>
+              navigate("/login", { state: { from: location.pathname } })
+            }
             className="bg-primary text-primary-foreground py-2 px-4 rounded-md shadow-lg hover:bg-accent hover:text-accent-foreground"
           >
             Login
