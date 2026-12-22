@@ -25,7 +25,7 @@ export default function AuthCard({
         <img
           src="/Krish544 Icon.webp"
           alt=""
-          className="size-10 rounded-full object-cover"
+          className="size-10 object-cover"
         />
         <p className="font-(family-name:--section-heading) text-xl font-semibold">
           {NAV_BRAND.label}
