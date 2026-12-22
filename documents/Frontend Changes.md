@@ -30,8 +30,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
 
 ![alt text](image-9.png)
 
-- Account setup doesn't need much changes, but needs TOS to be a react modal and after logging in/registering account needs to send back to page user was at before needing to sign in/register
-
 ### Homepage Section: Projects
 
 ### Homepage Section: Blogs(currently empty \\\_(..)\_/)
@@ -117,12 +115,9 @@ Things on the personal homepage:
 
 ## Needed, but not immediately
 
-- add hints for specific actions like pulling the lever, flipping the cards like this
-  ![alt text](image-12.png)
 - make a home page thats for your personal stuff instead
 - Sound effects and sound design(mute button needed)
 - add some corrections to mobile Nav Bar, put the krish544 icon or text at the top of there as well as a way to go to the home page
-- Remake Accounts page and make TOS a modal instead
 - make the projects case studies have an optional carousel on multiple images
 - Every personalized transition
 

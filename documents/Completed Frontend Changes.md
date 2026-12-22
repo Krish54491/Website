@@ -27,6 +27,7 @@ Everything here was moved out of [Frontend Changes.md](Frontend%20Changes.md) on
 - Home should have jolteon colors
 - Should have an introduction of myself like https://www.radnaabazar.com/en/personal
 - Account related things should follow Home color scheme
+- Account setup doesn't need much changes, but needs TOS to be a react modal and after logging in/registering account needs to send back to page user was at before needing to sign in/register
 - Frontpage should have (in order)
   - Header/Summary of who I am(like https://www.radnaabazar.com/en/personal)![alt text](image-3.png)
 
@@ -62,6 +63,12 @@ Everything here was moved out of [Frontend Changes.md](Frontend%20Changes.md) on
 - Made by Krish Bharal on the bottom of the page
 
 ## To-do List
+
+### Needed, but not immediately
+
+- Remake Accounts page and make TOS a modal instead
+- add hints for specific actions like pulling the lever, flipping the cards like this
+  ![alt text](image-12.png)
 
 ### QOL
 
