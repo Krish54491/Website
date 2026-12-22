@@ -193,3 +193,7 @@ export const POSSIBLE_PLUSHES: {
   { path: Joker, name: "Joker Persona 5", rarity: 4 },
 ];
 // not actually gonna do true gacha system, since it's way too complex for such a low amount
+export const VALID_GAMES = new Map<string, string[]>([
+  ["sidewayssam", ["highscore"]],
+  ["mousegame", ["highscore"]],
+]);

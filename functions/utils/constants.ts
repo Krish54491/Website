@@ -12,3 +12,7 @@ export const NO_COMMENTS_PAGES = [
   "projects",
 ];
 export const CONTACT_INFO = "krish544@krish544.com";
+export const VALID_GAMES = new Map<string, string[]>([
+  ["sidewayssam", ["highscore"]],
+  ["mousegame", ["highscore"]],
+]);
