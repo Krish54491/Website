@@ -64,6 +64,13 @@
       "when": 1797942789885,
       "tag": "0008_warm_maverick",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797945679717,
+      "tag": "0009_heavy_wiccan",
+      "breakpoints": true
     }
   ]
 }

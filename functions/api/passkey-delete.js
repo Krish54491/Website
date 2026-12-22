@@ -2,6 +2,7 @@ import { usersTable } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import { getUserFromCookie } from "../utils/cookie";
+import { getPasskeyError } from "../utils/webauthn";
 
 import { COOLDOWN_MS } from "../utils/constants.js";
 
@@ -44,33 +45,25 @@ export async function onRequest({ request }) {
     }
   }
   const body = await request.json();
-  const { deviceId } = body;
+  const { passkey } = body;
 
-  if (!deviceId) {
+  if (!passkey) {
     return Response.json(
-      { success: false, message: "Missing deviceId" },
+      { success: false, message: "Missing passkey" },
       { status: 400 },
     );
   }
 
   const db = getDb();
 
-  const existing = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.device_id, deviceId))
-    .limit(1);
-
-  if (existing[0] && existing[0].id !== user.id) {
+  const passkeyError = await getPasskeyError(request, passkey, user);
+  if (passkeyError) {
     return Response.json(
-      {
-        success: false,
-        message: "Incorrect Passkey provided",
-      },
-      { status: 409 },
+      { success: false, message: passkeyError },
+      { status: 403 },
     );
   }
-  if (!existing[0].password || !existing[0].email) {
+  if (!user.password || !user.email) {
     return Response.json(
       {
         success: false,
@@ -83,7 +76,7 @@ export async function onRequest({ request }) {
   try {
     await db
       .update(usersTable)
-      .set({ device_id: null })
+      .set({ device_id: null, passkey_public_key: null, passkey_counter: 0 })
       .where(eq(usersTable.id, user.id));
   } catch (e) {
     return Response.json(

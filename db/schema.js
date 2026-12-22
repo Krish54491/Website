@@ -5,6 +5,7 @@ import {
   uuid,
   integer,
   boolean,
+  bigint,
   check,
   primaryKey,
 } from "drizzle-orm/pg-core";
@@ -14,7 +15,11 @@ export const usersTable = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   created_at: timestamp("created_at").defaultNow(),
   username: text("username").notNull().default("Anon"),
-  device_id: text("device_id").unique(),
+  device_id: text("device_id").unique(), // the passkey's id
+  passkey_public_key: text("passkey_public_key"), // base64url, null for old passkeys that were saved without one
+  passkey_counter: bigint("passkey_counter", { mode: "number" })
+    .notNull()
+    .default(0), // times the passkey was used, most synced passkeys always say 0
   email: text("email").unique(),
   password: text("password"),
   banned: boolean("banned").notNull().default(false),

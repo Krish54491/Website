@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
-import { webAuthnLogin } from "../utils/webAuth.js";
+import { getPasskey } from "../utils/webAuth.js";
 import { syncScores } from "../utils/scores.ts";
 
 export default function Login() {
@@ -39,11 +39,11 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const credentialId = await webAuthnLogin();
+      const passkey = await getPasskey();
       const res = await fetch(API_ROUTES.PASSKEY_LOGIN, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId: credentialId }),
+        body: JSON.stringify({ passkey }),
       });
       const data = await res.json();
       if (data.success) {

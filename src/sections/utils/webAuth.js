@@ -3,43 +3,30 @@ import {
   startAuthentication,
 } from "@simplewebauthn/browser";
 
+async function getOptions(action) {
+  const res = await fetch("/api/webauthn-options", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
+  });
+  return (await res.json()).options;
+}
+
 /**
- * Login user with WebAuthn
- * Gets credential ID and returns it
+ * Asks for an existing passkey, throws if the user cancels
+ * The whole response has to be sent to the server so it can check the signature
  */
-export async function webAuthnLogin() {
-  try {
-    let credentialId;
+export async function getPasskey() {
+  return startAuthentication({ optionsJSON: await getOptions("auth-options") });
+}
 
-    try {
-      const optionsRes = await fetch("/api/webauthn-options", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "auth-options" }),
-      });
-      const { options } = await optionsRes.json();
-
-      const assertion = await startAuthentication({ optionsJSON: options });
-      credentialId = assertion.id;
-    } catch (authError) {
-      console.log("Registering new user with WebAuthn", authError);
-
-      const optionsRes = await fetch("/api/webauthn-options", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "register-options" }),
-      });
-      const { options } = await optionsRes.json();
-
-      const attestation = await startRegistration({ optionsJSON: options });
-      credentialId = attestation.id;
-    }
-
-    return credentialId;
-  } catch (error) {
-    console.error("WebAuthn login error:", error);
-    throw error;
-  }
+/**
+ * Makes a new passkey, throws if the user cancels
+ */
+export async function createPasskey() {
+  return startRegistration({
+    optionsJSON: await getOptions("register-options"),
+  });
 }
 // OLD FINGERPRINTING CODE
 /*

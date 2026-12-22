@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
-import { webAuthnLogin } from "../utils/webAuth.js";
+import { createPasskey, getPasskey } from "../utils/webAuth.js";
 import { clearScores, sendAllScores } from "../utils/scores.ts";
 import ReactModal from "react-modal";
 
@@ -99,11 +99,11 @@ export default function Account() {
     setLoading(true);
     setError("");
     try {
-      const deviceId = await webAuthnLogin();
+      const passkey = await createPasskey();
       const res = await fetch(API_ROUTES.PASSKEY_CHANGE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId }),
+        body: JSON.stringify({ passkey }),
       });
       const data = await res.json();
       if (data.success) {
@@ -123,11 +123,11 @@ export default function Account() {
     setLoading(true);
     setError("");
     try {
-      const deviceId = await webAuthnLogin();
+      const passkey = await getPasskey();
       const res = await fetch(API_ROUTES.PASSKEY_ADD_PASSWORD, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId, email, password }),
+        body: JSON.stringify({ passkey, email, password }),
       });
       const data = await res.json();
       if (data.success) {
@@ -147,11 +147,11 @@ export default function Account() {
     setLoading(true);
     setError("");
     try {
-      const deviceId = await webAuthnLogin();
+      const passkey = await createPasskey();
       const res = await fetch(API_ROUTES.PASSWORD_ADD_PASSKEY, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId, password }),
+        body: JSON.stringify({ passkey, password }),
       });
       const data = await res.json();
       if (data.success) {
@@ -173,13 +173,13 @@ export default function Account() {
     try {
       let body;
       if (user.hasPassword && user.hasPasskey) {
-        const deviceId = await webAuthnLogin();
-        body = { password, deviceId };
+        const passkey = await getPasskey();
+        body = { password, passkey };
       } else if (user.hasPassword) {
         body = { password };
       } else {
-        const deviceId = await webAuthnLogin();
-        body = { deviceId };
+        const passkey = await getPasskey();
+        body = { passkey };
       }
       const res = await fetch(API_ROUTES.DELETE_ACCOUNT, {
         method: "POST",
@@ -215,11 +215,11 @@ export default function Account() {
     setLoading(true);
     setError("");
     try {
-      const deviceId = await webAuthnLogin();
+      const passkey = await getPasskey();
       const res = await fetch(API_ROUTES.PASSKEY_DELETE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId }),
+        body: JSON.stringify({ passkey }),
       });
       const data = await res.json();
       if (data.success) {
@@ -229,7 +229,7 @@ export default function Account() {
         setError(data.message);
       }
     } catch {
-      setError("Passkey registration failed");
+      setError("Failed to delete passkey");
     }
     setLoading(false);
   }

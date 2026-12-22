@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import bcrypt from "bcryptjs";
 import { getUserFromCookie } from "../utils/cookie";
+import { getPasskeyError } from "../utils/webauthn";
 import { validEmail } from "../utils/checker";
 
 import { COOLDOWN_MS } from "../utils/constants.js";
@@ -44,17 +45,18 @@ export async function onRequest({ request }) {
   }
 
   const body = await request.json();
-  const { deviceId, email, password } = body;
+  const { passkey, email, password } = body;
 
-  if (!deviceId) {
+  if (!passkey) {
     return Response.json(
-      { success: false, message: "Missing deviceId" },
+      { success: false, message: "Missing passkey" },
       { status: 400 },
     );
   }
-  if (deviceId !== user.device_id) {
+  const passkeyError = await getPasskeyError(request, passkey, user);
+  if (passkeyError) {
     return Response.json(
-      { success: false, message: "Passkey does not match account" },
+      { success: false, message: passkeyError },
       { status: 403 },
     );
   }

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import { usersTable } from "../../db/schema";
 import { createAuthCookie } from "../utils/cookie";
+import { getPasskeyError } from "../utils/webauthn";
 
 export async function onRequest({ request }) {
   if (request.method !== "POST") {
@@ -12,12 +13,12 @@ export async function onRequest({ request }) {
   }
 
   const body = await request.json();
-  const { deviceId } = body;
+  const { passkey } = body;
   const db = getDb();
 
-  if (!deviceId) {
+  if (typeof passkey?.id !== "string") {
     return Response.json(
-      { success: false, message: "Missing deviceId" },
+      { success: false, message: "Missing passkey" },
       { status: 400 },
     );
   }
@@ -25,7 +26,7 @@ export async function onRequest({ request }) {
   const userResults = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.device_id, deviceId))
+    .where(eq(usersTable.device_id, passkey.id))
     .limit(1);
 
   let userId = userResults[0]?.id;
@@ -34,6 +35,14 @@ export async function onRequest({ request }) {
     return Response.json(
       { success: false, message: "No account found" },
       { status: 400 },
+    );
+  }
+  // the id only says which passkey it is, this proves they actually have it
+  const passkeyError = await getPasskeyError(request, passkey, userResults[0]);
+  if (passkeyError) {
+    return Response.json(
+      { success: false, message: passkeyError },
+      { status: 401 },
     );
   }
   const cookie = createAuthCookie(userId);

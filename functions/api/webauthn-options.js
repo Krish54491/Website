@@ -2,6 +2,7 @@ import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
 } from "@simplewebauthn/server";
+import { createChallengeCookie, getRpID } from "../utils/webauthn";
 
 export async function onRequest({ request }) {
   if (request.method !== "POST") {
@@ -15,27 +16,42 @@ export async function onRequest({ request }) {
   const { action } = body;
 
   try {
-    // Get hostname, convert IP to localhost for development
-    let rpID = new URL(request.url).hostname;
-    if (rpID === "127.0.0.1") {
-      rpID = "localhost";
-    }
+    const rpID = getRpID(request);
     if (action === "auth-options") {
       const options = await generateAuthenticationOptions({
         rpID: rpID,
+        userVerification: "required", // fingerprint, face or pin
       });
-      return Response.json({ options });
+      return Response.json(
+        { options },
+        {
+          headers: {
+            "Set-Cookie": createChallengeCookie("login", options.challenge),
+          },
+        },
+      );
     }
 
     if (action === "register-options") {
       const options = await generateRegistrationOptions({
         rpID: rpID,
         rpName: "Krish's Portfolio",
-        userID: new Uint8Array(16),
+        // no userID so it makes a random one, sharing one makes devices replace the older passkey
         userName: `user-${Date.now()}`,
         userDisplayName: "User",
+        authenticatorSelection: {
+          residentKey: "required", // login doesn't ask for a username so the device has to remember the passkey
+          userVerification: "required",
+        },
       });
-      return Response.json({ options });
+      return Response.json(
+        { options },
+        {
+          headers: {
+            "Set-Cookie": createChallengeCookie("register", options.challenge),
+          },
+        },
+      );
     }
 
     return Response.json(

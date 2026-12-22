@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import bcrypt from "bcryptjs";
 import { getUserFromCookie } from "../utils/cookie";
+import { verifyNewPasskey } from "../utils/webauthn";
 
 import { COOLDOWN_MS } from "../utils/constants.js";
 
@@ -43,11 +44,11 @@ export async function onRequest({ request }) {
   }
 
   const body = await request.json();
-  const { deviceId, password } = body;
+  const { passkey, password } = body;
 
-  if (!deviceId) {
+  if (!passkey) {
     return Response.json(
-      { success: false, message: "Missing deviceId" },
+      { success: false, message: "Missing passkey" },
       { status: 400 },
     );
   }
@@ -67,10 +68,18 @@ export async function onRequest({ request }) {
     );
   }
 
+  const newPasskey = await verifyNewPasskey(request, passkey);
+  if (!newPasskey) {
+    return Response.json(
+      { success: false, message: "Passkey could not be verified" },
+      { status: 400 },
+    );
+  }
+
   const existing = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.device_id, deviceId))
+    .where(eq(usersTable.device_id, newPasskey.device_id))
     .limit(1);
 
   if (existing[0] && existing[0].id !== user.id) {
@@ -86,7 +95,7 @@ export async function onRequest({ request }) {
   try {
     await db
       .update(usersTable)
-      .set({ device_id: deviceId })
+      .set(newPasskey)
       .where(eq(usersTable.id, user.id));
   } catch (e) {
     return Response.json(

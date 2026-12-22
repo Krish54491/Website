@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import bcrypt from "bcryptjs";
 import { getUserFromCookie } from "../utils/cookie";
+import { getPasskeyError } from "../utils/webauthn";
 
 export async function onRequest({ request }) {
   if (request.method !== "POST") {
@@ -29,7 +30,7 @@ export async function onRequest({ request }) {
   }
 
   const body = await request.json();
-  const { password, deviceId } = body;
+  const { password, passkey } = body;
 
   if (user.password && !password) {
     return Response.json(
@@ -37,7 +38,7 @@ export async function onRequest({ request }) {
       { status: 400 },
     );
   }
-  if (user.device_id && !deviceId) {
+  if (user.device_id && !passkey) {
     return Response.json(
       { success: false, message: "Passkey required to delete account" },
       { status: 400 },
@@ -53,9 +54,10 @@ export async function onRequest({ request }) {
     }
   }
   if (user.device_id) {
-    if (deviceId !== user.device_id) {
+    const passkeyError = await getPasskeyError(request, passkey, user);
+    if (passkeyError) {
       return Response.json(
-        { success: false, message: "Passkey does not match account" },
+        { success: false, message: passkeyError },
         { status: 403 },
       );
     }

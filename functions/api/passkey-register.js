@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/drizzle";
 import { usersTable } from "../../db/schema";
 import { createAuthCookie } from "../utils/cookie";
+import { verifyNewPasskey } from "../utils/webauthn";
 
 export async function onRequest({ request }) {
   if (request.method !== "POST") {
@@ -12,12 +13,19 @@ export async function onRequest({ request }) {
   }
 
   const body = await request.json();
-  const { deviceId, username } = body;
+  const { passkey, username } = body;
   const db = getDb();
 
-  if (!deviceId) {
+  if (!passkey) {
     return Response.json(
-      { success: false, message: "Missing deviceId" },
+      { success: false, message: "Missing passkey" },
+      { status: 400 },
+    );
+  }
+  const newPasskey = await verifyNewPasskey(request, passkey);
+  if (!newPasskey) {
+    return Response.json(
+      { success: false, message: "Passkey could not be verified" },
       { status: 400 },
     );
   }
@@ -25,7 +33,7 @@ export async function onRequest({ request }) {
   const userResults = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.device_id, deviceId))
+    .where(eq(usersTable.device_id, newPasskey.device_id))
     .limit(1);
   if (userResults[0]) {
     return Response.json(
@@ -42,7 +50,7 @@ export async function onRequest({ request }) {
       await db
         .insert(usersTable)
         .values({
-          device_id: deviceId,
+          ...newPasskey,
           username: username || "Anon",
         })
         .returning({
