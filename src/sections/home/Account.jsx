@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
 import { webAuthnLogin } from "../utils/webAuth.js";
+import { clearScores, sendAllScores } from "../utils/scores.ts";
 import ReactModal from "react-modal";
 
 export default function Account() {
@@ -188,6 +189,7 @@ export default function Account() {
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("loggedIn", "false");
+        clearScores();
         navigate("/");
       } else {
         setError(data.message);
@@ -199,12 +201,14 @@ export default function Account() {
   }
 
   async function handleLogout() {
+    const scoresSaved = await sendAllScores(); // has to happen while still logged in
     try {
       await fetch(API_ROUTES.LOGOUT, { method: "POST" });
     } catch {
       // ignore
     }
     localStorage.setItem("loggedIn", "false");
+    if (scoresSaved) clearScores(); // if they couldn't be saved keep them here so they aren't lost
     navigate("/");
   }
   async function handleDeletePasskey() {

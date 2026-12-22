@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
+import { makeKey } from "../utils/scoreKeys.ts";
+import { saveScore, useHighScore } from "../utils/scores.ts";
+
+const HIGH_SCORE_KEY = makeKey("mousegame", "highscore");
 
 export const MouseGame = () => {
   const [gameStarted, setGameStarted] = useState(false);
   const [timeSurvived, setTimeSurvived] = useState(0);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [projectiles, setProjectiles] = useState([]); // array of projectiles
-  const [highScore, setHighScore] = useState(0);
-  const [check, setCheck] = useState(true);
+  const highScore = useHighScore(HIGH_SCORE_KEY);
   const [difficulty, setDifficulty] = useState(1); // amount of projectiles
   const [prevTime, setPrevTime] = useState(0);
   const [prevMinute, setPrevMinute] = useState(0);
@@ -15,10 +18,6 @@ export const MouseGame = () => {
     localStorage.getItem("mouseGameCheated") === "true",
   ); // if you ever have cheated you will be shamed for it
   const [prevPosition, setPrevPosition] = useState({ x: 0, y: 0 });
-  if (localStorage.getItem("mouseGameHighScore") != null && check) {
-    setHighScore(parseInt(localStorage.getItem("mouseGameHighScore")));
-    setCheck(false);
-  }
   //const [gameSize, setGameSize] = useState({ width: 96, height: 96 });
   //const [check, setCheck] = useState(true);
   // first we need a start button, when pushed begin the game
@@ -40,14 +39,7 @@ export const MouseGame = () => {
     if (cheat) {
       return;
     }
-    if (timeSurvived > highScore) {
-      setHighScore(timeSurvived);
-      localStorage.setItem("mouseGameHighScore", timeSurvived.toString());
-    }
-  };
-  const resetHighScore = () => {
-    setHighScore(0);
-    localStorage.setItem("mouseGameHighScore", "0");
+    saveScore(HIGH_SCORE_KEY, timeSurvived); // only saves if it's a new best
   };
   const handleMouseMove = (event) => {
     setPosition({ x: event.clientX, y: event.clientY });
@@ -199,14 +191,6 @@ export const MouseGame = () => {
         <p>
           X: {position.x}, Y: {position.y}
         </p>
-        <button
-          className={
-            "mt-2 p-2 bg-secondary  text-secondary-foreground   rounded-md m-2"
-          }
-          onClick={resetHighScore}
-        >
-          Reset High Score
-        </button>
       </div>
     </>
   );

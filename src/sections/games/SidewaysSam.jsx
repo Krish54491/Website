@@ -1,6 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef } from "react";
 import realRock from "../../assets/games/Rock.webp";
+import { makeKey } from "../utils/scoreKeys.ts";
+import { saveScore, useHighScore } from "../utils/scores.ts";
+
+const HIGH_SCORE_KEY = makeKey("sidewayssam", "highscore");
 const Sam = ({ x, y, w, h }) => {
   // Sam's character model
   const headSize = w * 0.5;
@@ -99,9 +103,8 @@ export const SidewaysSam = () => {
   //const [period, setPeriod] = useState(50); // how often rocks are thrown
   const [rockSpeed, setRockSpeed] = useState(5); // how fast rocks move
   const [rockAmount, setRockAmount] = useState(2); // how many rocks at a time
-  const [highscore, setHighscore] = useState(0);
+  const highscore = useHighScore(HIGH_SCORE_KEY);
   const [score, setScore] = useState(0);
-  const [check, setCheck] = useState(true);
   const [adjustment, setAdjustment] = useState(2); // adjustment for sam position
   const [sizeAdjustment, setSizeAdjustment] = useState(50); // adjustment for sam size
   const [projectiles, setProjectiles] = useState([]);
@@ -112,10 +115,6 @@ export const SidewaysSam = () => {
   const [armhit, setArmHit] = useState(false); // if sam's arm was hit
   const initialRocks = 2;
   const key = useRef({ left: false, right: false });
-  if (localStorage.getItem("SamHighScore") != null && check) {
-    setHighscore(parseInt(localStorage.getItem("SamHighScore")));
-    setCheck(false);
-  }
   const startGame = () => {
     setGameStarted(true);
     setX(0);
@@ -144,16 +143,9 @@ export const SidewaysSam = () => {
       return newProjectiles;
     });
   };
-  const resetHighScore = () => {
-    setHighscore(0);
-    localStorage.setItem("SamHighScore", "0");
-  };
   const endGame = () => {
     setGameStarted(false);
-    if (score > highscore) {
-      setHighscore(score);
-      localStorage.setItem("SamHighScore", score.toString());
-    }
+    saveScore(HIGH_SCORE_KEY, score); // only saves if it's a new best
     setScore(0);
     //setPeriod(900);
     setRockSpeed(5);
@@ -390,12 +382,6 @@ export const SidewaysSam = () => {
           onClick={startGame}
         >
           Start Game
-        </button>
-        <button
-          className={`${!gameStarted ? "mt-4 p-2 bg-secondary text-secondary-foreground   rounded-md m-2" : "hidden"}`}
-          onClick={resetHighScore}
-        >
-          Reset High Score
         </button>
       </div>
       <div

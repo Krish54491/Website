@@ -16,4 +16,5 @@ export const API_ROUTES = {
   LOGOUT: `${BASE_API_URL}/api/logout`,
   DELETE_ACCOUNT: `${BASE_API_URL}/api/delete-account`,
   CONTACT: `${BASE_API_URL}/api/contact`,
+  SCORES: `${BASE_API_URL}/api/scores`,
 };

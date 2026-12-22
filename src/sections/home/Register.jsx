@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
 import { webAuthnLogin } from "../utils/webAuth.js";
+import { syncScores } from "../utils/scores.ts";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function Register() {
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("loggedIn", "true");
+        syncScores();
         navigate("/");
       } else {
         setError(data.message);
@@ -60,6 +62,7 @@ export default function Register() {
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("loggedIn", "true");
+        syncScores();
         navigate("/");
       } else {
         setError(data.message);

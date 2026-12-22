@@ -4,7 +4,7 @@ import { TicTacToe } from "./sections/games/TicTacToe.jsx";
 import { Countdown } from "./sections/tools/Countdown.jsx";
 import { MouseGame } from "./sections/games/MouseGame.jsx";
 import { Clicker } from "./sections/games/Clicker.jsx";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./sections/navigation/Nav.tsx";
 import { ToDoList } from "./sections/tools/TodoList.jsx";
@@ -23,6 +23,7 @@ import Tos from "./sections/home/Tos.jsx";
 import Account from "./sections/home/Account.jsx";
 import { NO_COMMENTS_PAGES } from "./sections/utils/constants.ts";
 import { getSection } from "./sections/utils/section.ts";
+import { startScoreSync } from "./sections/utils/scores.ts";
 import FrontPage from "./sections/home/FrontPage.jsx";
 import Project from "./sections/projects/Projects.jsx";
 import ProjectCaseStudy from "./sections/projects/ProjectCaseStudy.tsx";
@@ -38,6 +39,7 @@ function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.section = getSection(pathname);
   }, [pathname]);
+  useEffect(() => startScoreSync(), []);
   return (
     // min-h-dvh + flex-col with a flex-1 main keeps the footer pinned to the bottom on short pages
     <div className="flex min-h-dvh flex-col">

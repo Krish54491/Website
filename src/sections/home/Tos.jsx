@@ -6,7 +6,7 @@ export default function Tos() {
       </h2>
 
       <div className="space-y-4 text-muted-foreground text-sm leading-relaxed">
-        <p>Last updated: 9/2/2026</p>
+        <p>Last updated: 12/22/2026</p>
 
         <h3 className="text-lg font-semibold text-foreground">
           1. Acceptance of Terms
@@ -27,9 +27,10 @@ export default function Tos() {
 
         <h3 className="text-lg font-semibold text-foreground">3. User Data</h3>
         <p>
-          We collect your email address, hashed password, and optional username.
-          We do not sell or share your personal data with third parties. Your
-          password is stored using bcrypt, a one-way hashing algorithm.
+          We collect your email address, hashed password, optional username, and
+          game scores. We do not sell or share your personal data with third
+          parties. Your password is stored using bcrypt, a one-way hashing
+          algorithm.
         </p>
 
         <h3 className="text-lg font-semibold text-foreground">
@@ -38,7 +39,7 @@ export default function Tos() {
         <p>
           You may delete your account at any time from the account settings
           page. Deleting your account will permanently remove all associated
-          data, including your comments.
+          data, including your comments and game scores.
         </p>
 
         <h3 className="text-lg font-semibold text-foreground">
