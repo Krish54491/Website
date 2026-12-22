@@ -4,7 +4,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { API_ROUTES } from "../utils/apiRoutes.ts";
 import AccountSettings from "./account/AccountSettings.jsx";
 import GameStats, { useGamesPlayed } from "./account/GameStats.tsx";
-import { BadgeList } from "../../components/ui/Badge.tsx";
 import SectionHeading from "../../components/ui/SectionHeading.tsx";
 
 // the leaderboard can be its own tab here later, first one is the default

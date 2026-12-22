@@ -121,7 +121,7 @@ Things on the personal homepage:
   ![alt text](image-12.png)
 - make a home page thats for your personal stuff instead
 - Sound effects and sound design(mute button needed)
-- add some corrections to mobile Nav Bar
+- add some corrections to mobile Nav Bar, put the krish544 icon or text at the top of there as well as a way to go to the home page
 - Remake Accounts page and make TOS a modal instead
 - make the projects case studies have an optional carousel on multiple images
 - Every personalized transition
