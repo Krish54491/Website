@@ -57,6 +57,13 @@
       "when": 1786246452716,
       "tag": "0007_sharp_doorman",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797942789885,
+      "tag": "0008_warm_maverick",
+      "breakpoints": true
     }
   ]
 }
