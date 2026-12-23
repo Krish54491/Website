@@ -16,7 +16,7 @@ export default function Projects() {
         {PROJECT_CARDS.length === 0 ? (
           <p className="text-muted-foreground">No Projects</p>
         ) : (
-          <ul className="flex flex-col gap-5 sm:gap-6">
+          <ul className="flex flex-col gap-5 sm:gap-6 text-balance">
             {PROJECT_CARDS.map((project, idx) => (
               <li key={project.path}>
                 <ProjectCard

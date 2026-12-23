@@ -43,8 +43,44 @@ export type ProjectPage = {
 import PianoWizardsImage from "../../assets/projects/Piano Wizards.webp";
 import ChipmunkImage from "../../assets/projects/Chipmunk.webp";
 import DailiesIRL from "../../assets/other/dailies-irl/Dailies IRL Logo.webp";
+import MintForgeImage from "../../assets/projects/MintForge.webp";
+import NabuImage from "../../assets/projects/Nabu.png";
+import TangoImage from "../../assets/projects/Tango.png";
+import HandRecognizerImage from "../../assets/projects/HandRecognizer.png";
 export const PROJECT_CARDS: ProjectCard[] = [
   // order is from newest to oldest for now
+  {
+    name: "MintForge",
+    summary:
+      "Collect monster cards, merge them to make them stronger, and take a team of three into battle! An open world fantasy RPG currently in development.",
+    techStack: ["Unity", "C#", "URP"],
+    image: MintForgeImage,
+    path: "mintForge",
+  },
+  {
+    name: "Nabu",
+    summary:
+      "Speak it, sign it, write it! A language learning app from UTD's Artificial Intelligence Society that gives you a hand in learning.",
+    techStack: ["Python", "FastAPI", "React", "TypeScript", "Docker"],
+    image: NabuImage,
+    path: "nabu",
+  },
+  {
+    name: "Tango",
+    summary:
+      "Scam sites are hornets and Tango is here to slay them. A browser extension, dashboard and Android app that catch scams and phishing before they catch you!",
+    techStack: ["TypeScript", "React", "Kotlin", "SpacetimeDB", "Nemotron"],
+    image: TangoImage,
+    path: "tango",
+  },
+  {
+    name: "Hand Recognizer",
+    summary:
+      "Control your computer with just your hands! Set any gesture to any input, and even train your own!",
+    techStack: ["Python", "MediaPipe", "Rust", "Dioxus", "Supabase"],
+    image: HandRecognizerImage,
+    path: "handRecognizer",
+  },
   {
     name: "Dailies IRL",
     summary:
@@ -75,6 +111,10 @@ export const PROJECT_PAGES: Record<
   string,
   () => Promise<{ default: ProjectPage }>
 > = {
+  mintForge: () => import("./projects/mintForge"),
+  nabu: () => import("./projects/nabu"),
+  tango: () => import("./projects/tango"),
+  handRecognizer: () => import("./projects/handRecognizer"),
   "dailies-irl": () => import("./projects/dailiesIRL"),
   pianoWizards: () => import("./projects/pianoWizards"),
   chipmunk: () => import("./projects/chipmunk"),
