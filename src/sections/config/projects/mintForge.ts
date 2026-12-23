@@ -20,55 +20,6 @@ After that I made a card viewer where you can spin the 3D model around and see i
     "Built a battle simulator that plays 1,000 seeded battles per matchup to find balance problems before players do.",
     "Improved the game's environment with distant tree impostors, smoother level of detail transitions and reworked lighting.",
   ],
-  architecture: [
-    {
-      label: "What Runs It",
-      nodes: [
-        {
-          title: "Balance Tools",
-          description: "Battle Simulator - NUnit Tests",
-        },
-        {
-          title: "Story Mode",
-          description: "Open World - Quests - NPCs - Card Duels",
-        },
-        {
-          title: "Multiplayer Client",
-          description: "Movement Prediction - Interpolation - HUD",
-        },
-      ],
-    },
-    {
-      label: "Rules",
-      nodes: [
-        {
-          title: "Card Battle Engine",
-          description: "Plain C# - Turns each round into a list of events",
-        },
-        {
-          title: "Match Server",
-          description: "Unity Transport - 30 ticks a second - Bots",
-        },
-      ],
-    },
-    {
-      label: "Data",
-      nodes: [
-        {
-          title: "Card Catalog",
-          description: "Stats - Traits - Abilities - Battle Balance",
-        },
-        {
-          title: "Multiplayer Data",
-          description: "Maps - Loadouts - Its own balance",
-        },
-        {
-          title: "Player Saves",
-          description: "Card Collection - Multiplayer Profile",
-        },
-      ],
-    },
-  ],
 };
 
 export default mintForge;

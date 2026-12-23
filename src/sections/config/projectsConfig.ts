@@ -32,7 +32,7 @@ export type ProjectPage = {
   links?: ProjectLink[];
   summary: string; // multi line string detailing the project 2 - 3 paragraphs, separate paragraphs with a blank line
   highlights: string[]; // bullet points(resume style) of the most important/cool bits
-  architecture: ArchitectureStage[];
+  architecture?: ArchitectureStage[];
 };
 
 // To add a project:

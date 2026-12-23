@@ -155,7 +155,7 @@ export default function ProjectCaseStudy() {
               </aside>
             </div>
 
-            {state.page.architecture.length > 0 && (
+            {state.page.architecture && (
               <section className="mt-12 sm:mt-16">
                 <SectionHeading
                   as="h2"
