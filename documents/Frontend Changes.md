@@ -98,7 +98,7 @@ Things on the personal homepage:
 
 ## Footer
 
-- Contact Information
+- Baseline Done
 
 ## Reactivity
 
