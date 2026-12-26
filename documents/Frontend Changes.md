@@ -9,7 +9,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
 
 ## Home
 
-- transition is a 5 star pull animation(probably going to be wuthering waves or genshin impact's) that ends with pulling jolteon plush splash art before clearing for the actual page
 - Frontpage should have (in order, the Header/Summary on top is done)
   - About Me(might make into a bento instead)  
     also have the words higlights and just more stuff going on like https://www.franckpoingt.dev/about
@@ -90,10 +89,6 @@ Things on the personal homepage:
 
 - transition into projects should be less personalized(since it will also be for each case study) left and right sides curtain close in the color of the primary projects color.
 
-## Footer
-
-- Baseline Done
-
 ## Reactivity
 
 - it's called React for a reason for anything that is clickable make it change colors on hover or make it pulse or animate in some way
@@ -103,9 +98,8 @@ Things on the personal homepage:
 
 ## Urgent
 
-- nonpersonalized transition
 - ring of electricity around profile pic
-- add education, job timeline and some projects you want to emphaize
+- add some projects you want to emphaize
 
 ## Needed, but not immediately
 

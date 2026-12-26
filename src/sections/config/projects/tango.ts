@@ -32,6 +32,12 @@ Managing the 3 different frontends was difficult and very stressful because we w
     "Engineered an AI agent with 8 investigation tools that runs its checks in parallel, with rule-based triage so only suspicious sites use AI, keeping total testing costs to about 2 cents.",
     "Designed for privacy with on-device text message scanning, and a browser extension that never sends form values, cookies or page text.",
   ],
+  links: [
+    {
+      name: "Devpost",
+      link: "https://devpost.com/software/giggity-giggity",
+    },
+  ],
   architecture: [
     {
       label: "Clients",
