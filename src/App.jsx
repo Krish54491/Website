@@ -4,7 +4,7 @@ import { TicTacToe } from "./sections/games/TicTacToe.jsx";
 import { Countdown } from "./sections/tools/Countdown.jsx";
 import { MouseGame } from "./sections/games/MouseGame.jsx";
 import { Clicker } from "./sections/games/Clicker.jsx";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./sections/navigation/Nav.tsx";
 import { ToDoList } from "./sections/tools/TodoList.jsx";
@@ -39,6 +39,40 @@ function App() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
     document.documentElement.dataset.section = getSection(pathname);
+  }, [pathname]);
+  // pages start at the top the first time, after that they go back to where you were.
+  // forgets everything on refresh
+  const scrollSpots = useRef({}); // pathname: scrollY
+  useLayoutEffect(() => {
+    window.history.scrollRestoration = "manual"; // or the browser moves it too
+    const spot = scrollSpots.current[pathname] ?? 0;
+    const goToSpot = () => window.scrollTo({ top: spot, behavior: "instant" });
+    goToSpot();
+
+    // pages can still grow after opening (lazy loading, sections measuring themselves), which
+    // moves things or makes the spot unreachable at first. so hold it there until that's over
+    // or until they do something themselves
+    let settling = spot > 0;
+    const observer = new ResizeObserver(goToSpot);
+    if (settling) observer.observe(document.body);
+    const settle = () => {
+      settling = false;
+      observer.disconnect();
+    };
+    const timer = setTimeout(settle, 1500);
+    const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+    inputs.forEach((e) => window.addEventListener(e, settle, { passive: true }));
+
+    const save = () => {
+      if (!settling) scrollSpots.current[pathname] = window.scrollY;
+    };
+    window.addEventListener("scroll", save, { passive: true });
+    return () => {
+      settle();
+      clearTimeout(timer);
+      inputs.forEach((e) => window.removeEventListener(e, settle));
+      window.removeEventListener("scroll", save);
+    };
   }, [pathname]);
   useEffect(() => startScoreSync(), []);
   // get the games intro ready in the background, after the tools intro (about 2s) so it doesn't stutter
