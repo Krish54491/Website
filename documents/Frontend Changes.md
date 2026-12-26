@@ -12,7 +12,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
   - About Me(might make into a bento instead)  
     also have the words higlights and just more stuff going on like https://www.franckpoingt.dev/about
   - Skills(use skills rework)
-  - Projects(Link and display last 4 added projects)
   - Work history
   - Education
   - Some of my Writings, the blog: "Want to know more? here's my blog!" -> Link/index of Blog(like https://blog.maximeheckel.com) probably for later down the line when I actually start writing
@@ -26,8 +25,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
 ```
 
 ![alt text](image-9.png)
-
-### Homepage Section: Projects
 
 ### Homepage Section: Blogs(currently empty \\\_(..)\_/)
 

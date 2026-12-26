@@ -24,9 +24,17 @@ function CardNumber({ index }: { index?: number }) {
   );
 }
 
-function CaseStudyLink({ label }: { label: string }) {
+function CaseStudyLink({
+  label,
+  color = "text-primary",
+}: {
+  label: string;
+  color?: string;
+}) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition-transform duration-200 hover:text-foreground hover:-translate-y-1">
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 text-sm font-semibold ${color} transition-transform duration-200 hover:text-foreground hover:-translate-y-1`}
+    >
       {label}
       <span className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none">
         ↗
@@ -68,7 +76,11 @@ export default function ProjectCard({
           <p className="text-sm text-muted-foreground">{summary}</p>
           <BadgeList items={techStack} variant="outline" className="mt-2" />
           <div className="mt-auto pt-3">
-            <CaseStudyLink label={linkLabel} />
+            {/* home's light mode primary is too pale to read as text */}
+            <CaseStudyLink
+              label={linkLabel}
+              color="text-foreground dark:text-primary"
+            />
           </div>
         </div>
       </Link>

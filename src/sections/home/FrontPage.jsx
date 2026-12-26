@@ -5,6 +5,7 @@ import {
 } from "../../components/ui/Buttons";
 import TarotSkills from "./skills/TarotSkills";
 import Timeline from "./Timeline";
+import ProjectShowcase from "./ProjectShowcase";
 import { ABOUT, HERO, TIMELINE } from "../config/homeConfig";
 import { krish_resume, POSSIBLE_PLUSHES } from "../utils/constants";
 import { useRef, useEffect, useState } from "react";
@@ -460,6 +461,8 @@ export default function FrontPage() {
   const pfpClicks = useRef(0); // clicks towards the black hole
   // null unless there's a black hole: { time, caught, swallowed, still, bursted, photo }
   const blackHole = useRef(null);
+  // where the projects' fan is blowing on screen, null while it's off
+  const fanWind = useRef(null);
   // electric ring, on its own canvas since it has to go over the pfp and the plushies don't
   useEffect(() => {
     const el = ringCanvas.current;
@@ -650,6 +653,7 @@ export default function FrontPage() {
     // both do nothing unless there's a black hole
     Events.on(engine.current, "beforeUpdate", updateHole);
     Events.on(render.current, "afterRender", renderHole);
+    Events.on(engine.current, "beforeUpdate", blowPlushies);
 
     Render.run(render.current);
     runner.current = Runner.create();
@@ -1001,6 +1005,20 @@ export default function FrontPage() {
   const getPlushies = () =>
     Composite.allBodies(engine.current.world).filter((b) => !b.isStatic);
 
+  // push plushies that are in front of the fan away from it, harder the closer they are
+  const blowPlushies = () => {
+    const wind = fanWind.current;
+    if (!wind || blackHole.current) return;
+    for (const body of getPlushies()) {
+      const { x, y } = body.position;
+      if (x < wind.left || y < wind.top || y > wind.bottom) continue;
+      const near = 1 - (x - wind.left) / (wind.right - wind.left);
+      // gravity is mass * 0.001, so right at the fan it's a bit stronger than that
+      const push = body.mass * 0.0014 * wind.power * lerp(0.4, 1, near);
+      Body.applyForce(body, body.position, { x: push, y: -push * 0.3 });
+    }
+  };
+
   const openHole = () => {
     const still = reducedMotion();
     const photo = profileImg.current.animate(
@@ -1340,6 +1358,11 @@ export default function FrontPage() {
         </section>
         {/* Skills: tarot deck that deals out 3 cards once it scrolls into view, the cards and deck are plushie obstacles too */}
         <TarotSkills onMove={syncObstacles} />
+        {/* Newest projects as photos on a wire, they're plushie obstacles too and the fan next to them blows the plushies */}
+        <ProjectShowcase
+          onMove={syncObstacles}
+          onWind={(wind) => (fanWind.current = wind)}
+        />
         {/* Work history, education, and projects as one timeline, the bubbles are plushie obstacles too */}
         <Timeline pins={TIMELINE} onMove={syncObstacles} />
         <p className="flex mt-10 justify-center">MORE IS PLANNED STAY TUNED!</p>

@@ -107,7 +107,8 @@ const MORE_STYLE = {
 };
 
 // md and up the bubbles alternate sides, below that they're all on the left
-function useIsDesktop() {
+// also used by ProjectShowcase to pick between the wire and the bento
+export function useIsDesktop() {
   const query = "(min-width: 768px)";
   const [matches, setMatches] = useState(
     () => window.matchMedia(query).matches,
