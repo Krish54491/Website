@@ -42,6 +42,13 @@ const weights = [
     weight: 0.15,
   },
 ];
+const RING_REROLL = 60; // ms between the electricity changing shape
+const CLICKS_TO_HOLE = 10; // clicks after the first one (jolteon) to open the black hole
+// black hole timeline in ms, starting from the last click
+const HOLE_OPENED = 600;
+const HOLE_SHRINKS = 9000;
+const HOLE_BURSTS = 10000;
+const HOLE_DONE = 10700; // last plushie is thrown out by now
 
 function findPixelAlpha(x, y, width) {
   return (y * width + x) * 4 + 3; // red channel +3 to get alpha
@@ -115,6 +122,323 @@ function getPlushShape(img, path, save = true, scaleProvided = null) {
   return shape;
 }
 
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const ease = (t) => t * t * (3 - 2 * t); // slow start and end
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// colors come from index.css so they follow light/dark mode
+function getEffectColors() {
+  const css = getComputedStyle(document.documentElement);
+  const read = (name) => css.getPropertyValue(name).trim();
+  return {
+    core: read("--electric-core"),
+    glow: read("--electric-glow"),
+    hot: read("--hole-hot"),
+    warm: read("--hole-warm"),
+    cool: read("--hole-cool"),
+    space: read("--hole-space"),
+  };
+}
+
+// random numbers from -1 to 1 that the bolts are bent by
+const rollJags = (amount) =>
+  Array.from({ length: amount }, () => Math.random() * 2 - 1);
+
+// everything random about the ring, rerolled every RING_REROLL ms so it flickers
+function rollRing() {
+  return {
+    loops: [rollJags(64), rollJags(48)],
+    arcs: [rollJags(12), rollJags(12), rollJags(12)],
+    // small bolts that jump off the ring and land back on it a bit further along
+    jumps: Array.from({ length: 4 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      length: 0.25 + Math.random() * 0.45,
+      height: 0.05 + Math.random() * 0.1,
+      jags: rollJags(9),
+    })),
+    sparks: Array.from({ length: 5 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      distance: Math.random(),
+    })),
+  };
+}
+
+// wide see-through strokes under a thin bright one looks like a glow, and is a lot
+// cheaper than the canvas' own shadowBlur. all the glows go first so none of them end up
+// covering the yellow of another bolt. bolts are { path, width, alpha }
+function strokeBolts(ctx, bolts, colors) {
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const layers = [
+    { color: colors.glow, wider: 5, fainter: 0.14 },
+    { color: colors.glow, wider: 2.2, fainter: 0.4 },
+    { color: colors.core, wider: 1, fainter: 1 },
+  ];
+  for (const { color, wider, fainter } of layers) {
+    ctx.strokeStyle = color;
+    for (const { path, width, alpha } of bolts) {
+      ctx.globalAlpha = alpha * fainter;
+      ctx.lineWidth = width * wider;
+      ctx.stroke(path);
+    }
+  }
+}
+
+// electricity around the pfp. pointer is null when there's nothing close to zap,
+// near is how close it is from 0 to 1, power is how unstable the clicks made it (also 0 to 1)
+function drawRing(ctx, { x, y, r }, ring, colors, pointer, near, power) {
+  const at = (angle, radius) => [
+    x + Math.cos(angle) * radius,
+    y + Math.sin(angle) * radius,
+  ];
+  const energy = Math.max(near * 0.7, power);
+  const width = Math.max(1.5, r * 0.016);
+  const bolts = [];
+
+  // edges of the photo get darker with every click
+  if (power > 0) {
+    const shade = ctx.createRadialGradient(x, y, r * 0.25, x, y, r * 0.98);
+    shade.addColorStop(0, `${colors.space}00`);
+    shade.addColorStop(1, colors.space);
+    ctx.globalAlpha = power * 0.9;
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.97, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ring.loops.forEach((jags, i) => {
+    const path = new Path2D();
+    const wobble = r * (0.025 + 0.035 * energy) * (i + 1);
+    jags.forEach((jag, n) =>
+      path.lineTo(
+        ...at((n / jags.length) * Math.PI * 2 + i, r * 1.02 + jag * wobble),
+      ),
+    );
+    path.closePath();
+    bolts.push({
+      path,
+      width: width / (1 + i * 0.5),
+      alpha: 0.8 + 0.2 * energy,
+    });
+  });
+
+  // the calmer the ring is the fewer jumps it does
+  ring.jumps.slice(0, 1 + Math.round(energy * 3)).forEach((jump) => {
+    const path = new Path2D();
+    jump.jags.forEach((jag, n) => {
+      const t = n / (jump.jags.length - 1);
+      const bump = Math.sin(t * Math.PI);
+      const height = jump.height * (1 + energy) * bump + jag * 0.03 * bump;
+      path.lineTo(...at(jump.angle + t * jump.length, r * (1.03 + height)));
+    });
+    bolts.push({ path, width: width * 0.8, alpha: 0.85 });
+  });
+  strokeBolts(ctx, bolts, colors);
+
+  ctx.fillStyle = colors.core;
+  ctx.globalAlpha = 0.9;
+  ring.sparks.slice(0, 1 + Math.round(energy * 4)).forEach((spark) => {
+    const [sx, sy] = at(spark.angle, r * (1.06 + spark.distance * 0.18));
+    ctx.beginPath();
+    ctx.arc(sx, sy, width * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // touch screens have the spawn button hanging off the bottom of the ring (RingButton in
+  // PlushSpawner), so rub the electricity out there to keep its text readable
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = r * 0.24;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.05, Math.PI * 0.34, Math.PI * 0.66);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (pointer && near > 0.02) {
+    const arcs = [];
+    const toPointer = Math.atan2(pointer.y - y, pointer.x - x);
+    ring.arcs.forEach((jags, i) => {
+      // each arc leaves the ring from a slightly different spot
+      const [sx, sy] = at(
+        toPointer + (i - 1) * 0.28 + jags[0] * 0.08,
+        r * 1.02,
+      );
+      const dx = pointer.x - sx;
+      const dy = pointer.y - sy;
+      const path = new Path2D();
+      jags.forEach((jag, n) => {
+        const t = n / (jags.length - 1);
+        // 0 at both ends so it always touches the ring and the pointer
+        const bend = Math.sin(t * Math.PI) * (jag * 0.13 + (i - 1) * 0.12);
+        path.lineTo(sx + dx * t - dy * bend, sy + dy * t + dx * bend);
+      });
+      arcs.push({ path, width: width * (i === 1 ? 1 : 0.65), alpha: near });
+    });
+    // where it hits
+    const hit = r * 0.13 * near;
+    const flash = ctx.createRadialGradient(
+      pointer.x,
+      pointer.y,
+      0,
+      pointer.x,
+      pointer.y,
+      hit * 2,
+    );
+    flash.addColorStop(0, colors.core);
+    flash.addColorStop(0.3, `${colors.glow}88`);
+    flash.addColorStop(1, `${colors.glow}00`);
+    ctx.globalAlpha = near;
+    ctx.fillStyle = flash;
+    ctx.fillRect(pointer.x - hit * 2, pointer.y - hit * 2, hit * 4, hit * 4);
+    const path = new Path2D();
+    ring.sparks.forEach(({ angle, distance }) => {
+      const from = hit * (0.5 + distance * 0.5);
+      const to = from + hit * (0.4 + distance);
+      path.moveTo(
+        pointer.x + Math.cos(angle) * from,
+        pointer.y + Math.sin(angle) * from,
+      );
+      path.lineTo(
+        pointer.x + Math.cos(angle) * to,
+        pointer.y + Math.sin(angle) * to,
+      );
+    });
+    arcs.push({ path, width: width * 0.65, alpha: near });
+    strokeBolts(ctx, arcs, colors);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Interstellar looking black hole. r is the pfp's radius, open is how open the hole is
+// from 0 to 1, spin is how long the disc has been spinning for in seconds, fade is its opacity
+function drawHole(ctx, { x, y, r }, colors, open, spin, fade = 1) {
+  if (open <= 0) return;
+  const size = r * open;
+  const horizon = size * 0.44; // radius of the black part
+  const TILT = -0.32;
+  const FLAT = 0.2; // how squished the disc is, since it's seen almost from the side
+  ctx.save();
+  ctx.translate(x, y);
+
+  // dark space around it, without this the glow is invisible on the light mode background
+  const space = ctx.createRadialGradient(0, 0, horizon, 0, 0, size * 1.75);
+  space.addColorStop(0, colors.space);
+  space.addColorStop(0.3, `${colors.space}e6`);
+  space.addColorStop(0.62, `${colors.cool}4d`);
+  space.addColorStop(1, `${colors.cool}00`);
+  ctx.fillStyle = space;
+  ctx.globalAlpha = fade;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 1.75, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(TILT);
+  ctx.globalCompositeOperation = "lighter";
+
+  // the side spinning towards you is brighter
+  const makeSide = (color, reach) => {
+    const side = ctx.createLinearGradient(-reach, 0, reach, 0);
+    side.addColorStop(0, color);
+    side.addColorStop(0.55, `${color}b3`);
+    side.addColorStop(1, `${color}59`);
+    return side;
+  };
+  // lots of thin squished circles with moving gaps in them make up the disc
+  const RINGS = 20;
+  const drawDisc = (from, to) => {
+    for (let i = 0; i < RINGS; i++) {
+      const t = i / (RINGS - 1); // 0 is the inside
+      const radius = size * lerp(0.56, 1.5, t);
+      const color = t < 0.25 ? colors.hot : t < 0.7 ? colors.warm : colors.cool;
+      ctx.strokeStyle = makeSide(color, radius);
+      ctx.lineWidth = size * 0.055;
+      // solid part so there's never a hole in it, then the moving streaks
+      ctx.setLineDash([]);
+      ctx.globalAlpha = fade * 0.22 * (1 - t * 0.75);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius, radius * FLAT, 0, from, to);
+      ctx.stroke();
+      ctx.lineWidth = size * 0.022;
+      ctx.setLineDash([
+        radius * (0.5 + ((i * 7) % 5) * 0.18),
+        radius * (0.25 + ((i * 3) % 4) * 0.14),
+      ]);
+      // the inside goes around faster
+      ctx.lineDashOffset = -spin * size * lerp(2.6, 0.8, t) + i * 37;
+      ctx.globalAlpha = fade * 0.6 * (1 - t * 0.7);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  };
+
+  drawDisc(Math.PI, Math.PI * 2); // back half
+
+  // light from the back of the disc bent over the top and under the bottom
+  const BENDS = 9;
+  for (let i = 0; i < BENDS; i++) {
+    const t = i / (BENDS - 1);
+    const radius = lerp(horizon * 1.06, size * 0.74, t);
+    ctx.strokeStyle = makeSide(
+      t < 0.35 ? colors.hot : t < 0.8 ? colors.warm : colors.cool,
+      radius,
+    );
+    ctx.lineWidth = size * 0.05;
+    ctx.globalAlpha = fade * (0.42 * (1 - t) ** 1.3 + 0.03);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    // the bottom one is thinner and dimmer
+    ctx.globalAlpha *= 0.55;
+    ctx.beginPath();
+    ctx.arc(0, 0, lerp(horizon * 1.04, size * 0.58, t), 0, Math.PI);
+    ctx.stroke();
+  }
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = fade;
+  ctx.fillStyle = "#000000";
+  ctx.beginPath();
+  ctx.arc(0, 0, horizon, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = colors.hot;
+  ctx.lineWidth = Math.max(1, size * 0.014);
+  ctx.stroke();
+
+  ctx.globalCompositeOperation = "lighter";
+  drawDisc(0, Math.PI); // front half goes over the black part
+  ctx.restore();
+}
+
+// flash and shockwave when the hole bursts, t goes from 0 to 1
+function drawBurst(ctx, { x, y, r }, colors, t) {
+  const out = 1 - (1 - t) ** 3; // fast then slow
+  ctx.save();
+  const flash = ctx.createRadialGradient(x, y, 0, x, y, r * (1 + out * 1.5));
+  flash.addColorStop(0, colors.hot);
+  flash.addColorStop(0.5, `${colors.warm}88`);
+  flash.addColorStop(1, `${colors.cool}00`);
+  ctx.globalAlpha = (1 - t) ** 2;
+  ctx.fillStyle = flash;
+  ctx.beginPath();
+  ctx.arc(x, y, r * (1 + out * 1.5), 0, Math.PI * 2);
+  ctx.fill();
+  [colors.warm, colors.cool].forEach((color, i) => {
+    ctx.globalAlpha = 1 - t;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = r * 0.09 * (1 - t) + 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r * (0.8 + out * (3.2 - i * 0.7)), 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
 export default function FrontPage() {
   // plushies live in a matter.js world drawn on a canvas behind the page,
   // clicking the pfp adds one and they can be dragged around with the mouse
@@ -132,6 +456,101 @@ export default function FrontPage() {
   const [clicked, setClicked] = useState(false);
   const [photo, setPhoto] = useState(HERO.avatar);
   const profileImg = useRef();
+  const ringCanvas = useRef();
+  const pfpClicks = useRef(0); // clicks towards the black hole
+  // null unless there's a black hole: { time, caught, swallowed, still, bursted, photo }
+  const blackHole = useRef(null);
+  // electric ring, on its own canvas since it has to go over the pfp and the plushies don't
+  useEffect(() => {
+    const el = ringCanvas.current;
+    const ctx = el.getContext("2d");
+    let frame;
+    let lastTime = 0;
+    let lastRoll = -Infinity;
+    let ring;
+    let colors;
+    let pointer = null; // where the mouse or finger is on screen
+    let near = 0;
+    let drawn = null; // area drawn on last frame, so only that has to be cleared
+
+    const movePointer = (e) => (pointer = { x: e.clientX, y: e.clientY });
+    // fingers stop existing once lifted, the mouse is still there after a click
+    const liftPointer = (e) => {
+      if (e.pointerType !== "mouse") pointer = null;
+    };
+    const losePointer = () => (pointer = null);
+
+    const draw = (now) => {
+      if (!profileImg.current) return; // page is being left
+      frame = requestAnimationFrame(draw);
+      const delta = Math.min(now - lastTime, 100);
+      lastTime = now;
+
+      const ratio = window.devicePixelRatio;
+      const width = Math.round(el.clientWidth * ratio);
+      const height = Math.round(el.clientHeight * ratio);
+      if (el.width !== width || el.height !== height) {
+        el.width = width; // changing the size also clears it
+        el.height = height;
+        drawn = null;
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (drawn) ctx.clearRect(...drawn);
+      drawn = null;
+
+      const pfp = getPfp();
+      const reach = pfp.r * 2.6; // far enough for the arcs and their sparks
+      const offScreen = pfp.y + reach < 0 || pfp.y - reach > el.clientHeight;
+      if (offScreen || (blackHole.current && !blackHole.current.bursted)) {
+        near = 0;
+        return;
+      }
+
+      const still = reducedMotion();
+      if (!ring || (!still && now - lastRoll > RING_REROLL)) {
+        ring = rollRing();
+        lastRoll = now;
+      }
+      colors = getEffectColors();
+
+      let target = 0;
+      if (pointer && !still) {
+        const distance = Math.hypot(pointer.x - pfp.x, pointer.y - pfp.y);
+        target = clamp(1.25 - Math.abs(distance - pfp.r) / (pfp.r * 0.8), 0, 1);
+        // stays connected everywhere on the photo, like a plasma ball
+        if (distance < pfp.r) target = Math.max(target, 0.6);
+      }
+      near = lerp(near, target, 1 - Math.exp(-delta / 90));
+      const power = pfpClicks.current / CLICKS_TO_HOLE;
+      drawRing(
+        ctx,
+        pfp,
+        ring,
+        colors,
+        target > 0 ? pointer : null,
+        near,
+        power,
+      );
+      drawn = [pfp.x - reach, pfp.y - reach, reach * 2, reach * 2];
+    };
+    frame = requestAnimationFrame(draw);
+
+    window.addEventListener("pointermove", movePointer, { passive: true });
+    window.addEventListener("pointerdown", movePointer, { passive: true });
+    window.addEventListener("pointerup", liftPointer, { passive: true });
+    // sent when a touch turns into a scroll
+    window.addEventListener("pointercancel", losePointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", losePointer);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", movePointer);
+      window.removeEventListener("pointerdown", movePointer);
+      window.removeEventListener("pointerup", liftPointer);
+      window.removeEventListener("pointercancel", losePointer);
+      document.documentElement.removeEventListener("pointerleave", losePointer);
+    };
+  }, []);
+
   useEffect(() => {
     initializeRenderer(); //Initialize Matter.js objects
     window.addEventListener("scroll", handleScroll);
@@ -228,6 +647,9 @@ export default function FrontPage() {
     // only fires when a plushie is actually grabbed, unlike raw mouse/touch events
     Events.on(mouseConstraint.current, "startdrag", () => setHolding(true));
     Events.on(mouseConstraint.current, "enddrag", () => setHolding(false));
+    // both do nothing unless there's a black hole
+    Events.on(engine.current, "beforeUpdate", updateHole);
+    Events.on(render.current, "afterRender", renderHole);
 
     Render.run(render.current);
     runner.current = Runner.create();
@@ -470,6 +892,8 @@ export default function FrontPage() {
     render.current = null;
 
     if (!engine.current) return;
+    blackHole.current = null; // whatever it swallowed goes with it
+    pfpClicks.current = 0;
     obstacles.current = [];
     Composite.clear(engine.current.world);
     Engine.clear(engine.current);
@@ -528,14 +952,338 @@ export default function FrontPage() {
       setClicked(true);
       // swap to real photo of me
       setPhoto(MePhoto);
+      return;
     }
 
-    // on clicks after that idk yet
+    // clicks after that make it more and more unstable until it's a black hole
+    if (blackHole.current || !engine.current) return;
+    pfpClicks.current++;
+    if (pfpClicks.current >= CLICKS_TO_HOLE) {
+      openHole();
+      return;
+    }
+    const power = pfpClicks.current / CLICKS_TO_HOLE;
+    const { x, y } = getPfp();
+    for (const body of getPlushies()) {
+      const dx = x - body.position.x;
+      const dy = y - body.position.y;
+      const pull = (3 + power * 9) / (Math.hypot(dx, dy) || 1);
+      Body.setVelocity(body, {
+        x: body.velocity.x + dx * pull,
+        y: body.velocity.y + dy * pull,
+      });
+    }
+    if (reducedMotion()) return;
+    const shake = 2 + power * 9; // px
+    const frames = Array.from({ length: 8 }, (_, i) => {
+      const left = 1 - i / 7; // dies down to 0
+      const [sx, sy, turn] = rollJags(3).map((n) => n * shake * left);
+      return {
+        transform: `translate(${sx}px, ${sy}px) rotate(${turn * 0.6}deg)`,
+      };
+    });
+    // scrolling mid shake could leave the pfp's obstacle a bit off
+    profileImg.current.animate(frames, 380).onfinish = syncObstacles;
+  };
+
+  // centre and radius of the pfp on screen. offsetWidth because the rect's size changes
+  // while the photo is being spun around
+  const getPfp = () => {
+    const rect = profileImg.current.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      r: profileImg.current.offsetWidth / 2,
+    };
+  };
+
+  // walls and obstacles are static, so everything else is a plushie
+  const getPlushies = () =>
+    Composite.allBodies(engine.current.world).filter((b) => !b.isStatic);
+
+  const openHole = () => {
+    const still = reducedMotion();
+    const photo = profileImg.current.animate(
+      still
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { transform: "none", opacity: 1 },
+            { transform: "scale(0.7) rotate(200deg)", opacity: 1, offset: 0.6 },
+            {
+              transform: "scale(0.05) rotate(720deg)",
+              opacity: 0,
+              offset: 0.98,
+            },
+            // back to full size while invisible so it still works as an obstacle
+            { transform: "none", opacity: 0 },
+          ],
+      { duration: HOLE_OPENED, easing: "ease-in", fill: "forwards" },
+    );
+    photo.onfinish = syncObstacles;
+    blackHole.current = {
+      time: 0,
+      caught: new Map(), // plushies on their way in
+      swallowed: [], // plushies inside, thrown back out at the end
+      still,
+      bursted: false,
+      photo,
+      gravity: engine.current.gravity.scale,
+    };
+    engine.current.gravity.scale = 0;
+  };
+
+  // runs before every physics step, moves the plushies by hand instead of with forces
+  // so every single one is guaranteed to make it in
+  const updateHole = ({ delta }) => {
+    const hole = blackHole.current;
+    // the pfp is gone for a moment before clearRenderer runs when leaving the page
+    if (!hole || !profileImg.current) return;
+    hole.time += delta;
+    const pfp = getPfp();
+
+    if (hole.time >= HOLE_BURSTS) {
+      if (!hole.bursted) burstHole(hole);
+      while (hole.swallowed[0]?.leavesAt <= hole.time)
+        throwPlushie(hole.swallowed.shift(), pfp, hole.still);
+      if (hole.time >= HOLE_DONE && !hole.swallowed.length)
+        blackHole.current = null;
+      return;
+    }
+
+    for (const body of getPlushies()) {
+      // also gets the ones spawned while the hole is open
+      if (!hole.caught.has(body)) {
+        const { sprite } = body.render;
+        const dx = body.position.x - pfp.x;
+        const dy = body.position.y - pfp.y;
+        hole.caught.set(body, {
+          body,
+          mask: body.collisionFilter.mask,
+          xScale: sprite.xScale,
+          yScale: sprite.yScale,
+          position: { ...body.position },
+          size: Math.max(
+            body.bounds.max.x - body.bounds.min.x,
+            body.bounds.max.y - body.bounds.min.y,
+          ),
+          start: hole.time,
+          // has to be in before the hole starts shrinking
+          lasts: Math.min(
+            lerp(4000, 8000, Math.random()),
+            Math.max(HOLE_SHRINKS - hole.time, 400),
+          ),
+          from: Math.hypot(dx, dy),
+          orbit: lerp(1.5, 2.1, Math.random()),
+          angle: Math.atan2(dy, dx),
+          turn: body.angle,
+        });
+        // goes through everything now, and can't be grabbed
+        body.collisionFilter.mask = 0;
+        // let go if it's being held, there's no enddrag when it's done by hand. has to be
+        // after the mask or the mouse just grabs it again
+        if (mouseConstraint.current.body === body) {
+          const { constraint } = mouseConstraint.current;
+          constraint.bodyB = mouseConstraint.current.body = null;
+          constraint.pointB = null;
+          setHolding(false);
+        }
+      }
+      movePlushieIn(hole, hole.caught.get(body), pfp, delta);
+    }
+  };
+
+  const movePlushieIn = (hole, plush, { x, y, r }, delta) => {
+    const { body } = plush;
+    const { sprite } = body.render;
+    const age = hole.time - plush.start;
+    const swallow = () => {
+      Composite.remove(engine.current.world, body);
+      hole.caught.delete(body);
+      hole.swallowed.push(plush);
+    };
+
+    // no flying around with reduced motion, they just fade away where they are
+    if (hole.still) {
+      body.render.opacity = clamp(1 - age / HOLE_OPENED, 0, 1);
+      Body.setVelocity(body, { x: 0, y: 0 });
+      Body.setAngularVelocity(body, 0);
+      if (age >= HOLE_OPENED) swallow();
+      return;
+    }
+
+    const t = age / plush.lasts;
+    if (t >= 1) {
+      swallow();
+      return;
+    }
+    const LIFT = 0.35; // part of the trip spent getting to its orbit
+    const lift = ease(clamp(t / LIFT, 0, 1));
+    const fall = clamp((t - LIFT) / (1 - LIFT), 0, 1);
+    const orbit = clamp(plush.from, r * 1.4, r * plush.orbit);
+    const distance = lerp(plush.from, orbit, lift) * (1 - fall ** 2.2);
+    // faster the closer it is, like real orbits
+    const speed =
+      2.4 * lift * ((1.5 * r) / Math.max(distance, r * 0.35)) ** 1.2;
+    plush.angle += (speed * delta) / 1000;
+    Body.setPosition(body, {
+      x: x + Math.cos(plush.angle) * distance,
+      y: y + Math.sin(plush.angle) * distance,
+    });
+    Body.setVelocity(body, { x: 0, y: 0 });
+
+    // turns to point at the hole, then gets stretched towards it and shrinks
+    const close = lift * clamp(1 - distance / (r * 1.4), 0, 1);
+    const facing = lerp(plush.turn + age * 0.0015 * lift, plush.angle, close);
+    Body.setAngle(body, facing);
+    Body.setAngularVelocity(body, 0);
+    // the big jolteon would cover the whole hole so it gets shrunk down first
+    const fit = Math.min(1, (r * 0.8) / plush.size);
+    const scale = lerp(1, fit, lift) * (1 - close * 0.9);
+    sprite.xScale = plush.xScale * scale * (1 + close * 2.2);
+    sprite.yScale = plush.yScale * scale;
+  };
+
+  const burstHole = (hole) => {
+    hole.bursted = true;
+    engine.current.gravity.scale = hole.gravity;
+    pfpClicks.current = 0;
+    // anything that spawned too late to fall all the way in
+    for (const [body, plush] of hole.caught) {
+      Composite.remove(engine.current.world, body);
+      hole.swallowed.push(plush);
+    }
+    hole.caught.clear();
+    hole.swallowed.forEach((plush, i) => {
+      const wait = hole.still ? 0 : (i / hole.swallowed.length) * 600;
+      plush.leavesAt = HOLE_BURSTS + wait;
+    });
+    hole.photo.cancel();
+    profileImg.current.animate(
+      hole.still
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { transform: "scale(0.05) rotate(-240deg)", opacity: 0 },
+            { transform: "scale(1.12) rotate(8deg)", opacity: 1, offset: 0.6 },
+            { transform: "none", opacity: 1 },
+          ],
+      { duration: 550, easing: "ease-out" },
+    ).onfinish = syncObstacles;
+  };
+
+  // put a swallowed plushie back how it was, outside the pfp and flying away from it
+  const throwPlushie = (plush, { x, y, r }, still) => {
+    const { body, size } = plush;
+    body.collisionFilter.mask = plush.mask;
+    body.render.sprite.xScale = plush.xScale;
+    body.render.sprite.yScale = plush.yScale;
+    body.render.opacity = 1;
+    let position = plush.position;
+    let velocity = { x: 0, y: 0 };
+    const above = y + r < 0;
+    if (!still && (above || y - r > window.innerHeight)) {
+      // the pfp got scrolled away, so they come in from that edge of the screen. looks for a
+      // spot without a card in it, further from the edge every try, since starting inside of
+      // one can push them out of the screen
+      const TRIES = 40;
+      const obstacleBodies = obstacles.current.map((o) => o.body);
+      for (let i = 0; i < TRIES; i++) {
+        const top = lerp(size / 2, window.innerHeight - size / 2, i / TRIES);
+        position = {
+          x: lerp(size / 2, window.innerWidth - size / 2, Math.random()),
+          y: above ? top : window.innerHeight - top,
+        };
+        const area = {
+          min: { x: position.x - size / 2, y: position.y - size / 2 },
+          max: { x: position.x + size / 2, y: position.y + size / 2 },
+        };
+        if (!Query.region(obstacleBodies, area).length) break;
+      }
+      velocity = {
+        x: (Math.random() - 0.5) * 8,
+        y: lerp(4, 10, Math.random()) * (above ? 1 : -1),
+      };
+    } else if (!still) {
+      const away = r + size * 0.6;
+      const land = (angle) => ({
+        x: clamp(
+          x + Math.cos(angle) * away,
+          size / 2,
+          window.innerWidth - size / 2,
+        ),
+        y: clamp(
+          y + Math.sin(angle) * away,
+          size / 2,
+          window.innerHeight - size / 2,
+        ),
+      });
+      let angle = Math.random() * Math.PI * 2;
+      position = land(angle);
+      // not enough room on that side of the pfp, there always is under it
+      if (Math.hypot(position.x - x, position.y - y) < away * 0.95) {
+        angle = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+        position = land(angle);
+      }
+      const speed = lerp(12, 20, Math.random());
+      velocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
+    }
+    Body.setPosition(body, position);
+    Body.setVelocity(body, velocity);
+    Body.setAngularVelocity(body, still ? 0 : (Math.random() - 0.5) * 0.4);
+    Composite.add(engine.current.world, body);
+  };
+
+  // on the plushies' canvas so it's over them but behind the page's text
+  const renderHole = () => {
+    const hole = blackHole.current;
+    if (!hole || !render.current || !profileImg.current) return;
+    const { context, options } = render.current;
+    const { time, still } = hole;
+    const pfp = getPfp();
+    const colors = getEffectColors();
+    context.save();
+    context.setTransform(options.pixelRatio, 0, 0, options.pixelRatio, 0, 0);
+    if (time < HOLE_BURSTS) {
+      const opened = ease(clamp(time / HOLE_OPENED, 0, 1));
+      const closing = clamp(
+        (time - HOLE_SHRINKS) / (HOLE_BURSTS - HOLE_SHRINKS),
+        0,
+        1,
+      );
+      if (still) {
+        drawHole(context, pfp, colors, 1, 0, opened * (1 - closing));
+      } else {
+        // shakes more and more while it shrinks
+        const [shakeX, shakeY] = rollJags(2).map(
+          (n) => n * closing * pfp.r * 0.06,
+        );
+        drawHole(
+          context,
+          { x: pfp.x + shakeX, y: pfp.y + shakeY, r: pfp.r },
+          colors,
+          opened * (1 - closing ** 2 * 0.75),
+          time / 1000,
+        );
+      }
+    } else if (!still && time < HOLE_DONE) {
+      drawBurst(
+        context,
+        pfp,
+        colors,
+        (time - HOLE_BURSTS) / (HOLE_DONE - HOLE_BURSTS),
+      );
+    }
+    context.restore();
   };
 
   return (
     <>
       <div ref={canvas} className="pointer-events-none fixed inset-0 z-0" />
+      {/* electric ring, over the content but under the nav (z-50) */}
+      <canvas
+        ref={ringCanvas}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-20 size-full"
+      />
       {/* relative + z-10 puts all the content above the canvas, bg-transparent so
           .section-page's background doesn't hide it (body already has the same bg) */}
       <main
@@ -571,7 +1319,8 @@ export default function FrontPage() {
             <img
               src={photo}
               alt={HERO.name}
-              className="size-40 rounded-full border-4 border-primary object-cover shadow-xl shadow-primary/30 sm:size-56 lg:size-72"
+              draggable={false}
+              className="size-40 select-none rounded-full border-4 border-primary object-cover shadow-xl shadow-primary/30 sm:size-56 lg:size-72"
               onClick={ProfileHandling}
               data-physics="circle"
               dataset-radius="16"

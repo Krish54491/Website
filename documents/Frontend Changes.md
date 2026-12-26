@@ -88,7 +88,6 @@ Things on the personal homepage:
 
 ## Urgent
 
-- ring of electricity around profile pic
 - add some projects you want to emphaize
 
 ## Needed, but not immediately

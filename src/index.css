@@ -506,6 +506,14 @@
   --chart-3: var(--color-home-light-chart-3);
   --chart-4: var(--color-home-light-chart-4);
   --chart-5: var(--color-home-light-chart-5);
+  /* pfp electricity and black hole, read by the canvases in FrontPage. have to be 6 digit
+     hex since the canvas code adds the transparency on the end */
+  --electric-core: #f2b21b;
+  --electric-glow: #2f8fe8;
+  --hole-hot: #fff1c9;
+  --hole-warm: #ffb13d;
+  --hole-cool: #a34fd6;
+  --hole-space: #0d0716;
   --section-body: var(--font-home-body);
   --section-heading: var(--font-home-heading);
   --section-mono: var(--font-home-mono);
@@ -668,6 +676,8 @@
     --chart-3: var(--color-home-dark-chart-3);
     --chart-4: var(--color-home-dark-chart-4);
     --chart-5: var(--color-home-dark-chart-5);
+    --electric-core: #ffe27d;
+    --electric-glow: #4db4fa;
     --section-body: var(--font-home-body);
     --section-heading: var(--font-home-heading);
     --section-mono: var(--font-home-mono);
