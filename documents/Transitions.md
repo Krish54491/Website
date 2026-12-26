@@ -16,4 +16,11 @@ Each transitioon should play only once per session, on inital click to the main 
 
 ## Tools:
 
+- plays on load of /tools
+- everything is black then two wires connect together and everything appears
+- start on black then two wires(one on the right, one on the left) appear with the end of the wires clearly being metal they then connect with a brighten effect around them and everything pops up
+
 ## Projects:
+
+- plays on load of /projects
+- less personalized more just everything popping up and fading in nicely and professionally, might be used for tools as well since both are more for professional use

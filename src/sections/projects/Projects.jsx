@@ -1,11 +1,11 @@
-import ProjectsTransition from "../../components/transitions/ProjectsTransition";
+import RevealTransition from "../../components/transitions/RevealTransition";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ProjectCard from "../../components/ui/ProjectCard";
 import { PROJECT_CARDS } from "../config/projectsConfig";
 
 export default function Projects() {
   return (
-    <ProjectsTransition>
+    <RevealTransition>
       <main className="section-page mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <SectionHeading
           as="h1"
@@ -32,6 +32,6 @@ export default function Projects() {
           </ul>
         )}
       </main>
-    </ProjectsTransition>
+    </RevealTransition>
   );
 }

@@ -1,7 +1,7 @@
 // one page for every project case study, data comes from PROJECT_PAGES in projectsConfig
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import ProjectsTransition from "../../components/transitions/ProjectsTransition";
+import RevealTransition from "../../components/transitions/RevealTransition";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ThemedImage from "../../components/ui/ThemedImage";
 import InfoPanel, { LinkList, MetaList } from "../../components/ui/InfoPanel";
@@ -67,7 +67,7 @@ export default function ProjectCaseStudy() {
   }, [slug]);
 
   return (
-    <ProjectsTransition>
+    <RevealTransition ready={state.status !== "loading"}>
       <main className="section-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <BackLink />
         {state.status === "loading" && <LoadingSkeleton />}
@@ -168,6 +168,6 @@ export default function ProjectCaseStudy() {
           </article>
         )}
       </main>
-    </ProjectsTransition>
+    </RevealTransition>
   );
 }

@@ -31,7 +31,7 @@ export default function SectionHeading({
         </p>
       )}
       <Tag
-        className={`font-bold ${trackingtight ? "tracking-tight" : ""}${sizes[Tag]}`}
+        className={`font-bold ${trackingtight ? "tracking-tight " : ""}${sizes[Tag]}`}
       >
         {title}
       </Tag>

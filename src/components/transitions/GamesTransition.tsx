@@ -2,6 +2,7 @@
 // ported from https://github.com/vaexenc/gcintro (MIT, see assets/games). the words and the orange logo are already in the model
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Material, Mesh, MeshBasicMaterial, Object3D } from "three";
+import RevealTransition from "./RevealTransition";
 import { IntroOverlay, type Intro } from "./SectionIntro";
 import modelUrl from "../../assets/games/GamecubeIntro.glb?url";
 
@@ -29,7 +30,7 @@ export default function GamesTransition({
 }) {
   return (
     <>
-      {children}
+      <RevealTransition ready={!intro.playing}>{children}</RevealTransition>
       <IntroOverlay intro={intro} fadeSeconds={FADE_SECONDS}>
         <GamecubeCanvas onDone={intro.finish} />
       </IntroOverlay>
