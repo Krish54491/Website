@@ -41,10 +41,10 @@ function App() {
     document.documentElement.dataset.section = getSection(pathname);
   }, [pathname]);
   useEffect(() => startScoreSync(), []);
-  // get the games intro ready in the background, after the home intro (about 4s) so it doesn't stutter
+  // get the games intro ready in the background, after the tools intro (about 2s) so it doesn't stutter
   useEffect(() => {
     if (navigator.connection?.saveData) return;
-    const timer = setTimeout(preloadGamesTransition, 4500);
+    const timer = setTimeout(preloadGamesTransition, 2500);
     return () => clearTimeout(timer);
   }, []);
   return (

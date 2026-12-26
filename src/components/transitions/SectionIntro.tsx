@@ -1,11 +1,5 @@
 // everything the section intros share: when they play, the cover they play on, and the replay button
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import ActionButton from "../ui/ActionButton";
@@ -37,7 +31,6 @@ export function useIntro(section: Section): Intro {
 }
 
 // full screen cover with the skip button, fades out once the intro is done
-// the page stays mounted under it so its layout can be measured
 export function IntroOverlay({
   intro,
   fadeSeconds,
@@ -68,8 +61,6 @@ function Cover({
   fadeSeconds: number;
   children: ReactNode;
 }) {
-  const cover = useRef<HTMLDivElement>(null);
-
   // nothing on the page can be scrolled, focused, or clicked while it's covered
   useEffect(() => {
     const html = document.documentElement;
@@ -98,23 +89,8 @@ function Cover({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onSkip]);
 
-  // matter.js listens on the body, so without this a press could grab a plushie hidden under the cover.
-  // has to be native listeners, react's own ones sit on the body too
-  useEffect(() => {
-    const el = cover.current;
-    if (!el) return;
-    const stop = (event: Event) => event.stopPropagation();
-    el.addEventListener("mousedown", stop);
-    el.addEventListener("touchstart", stop, { passive: true });
-    return () => {
-      el.removeEventListener("mousedown", stop);
-      el.removeEventListener("touchstart", stop);
-    };
-  }, []);
-
   return (
     <motion.div
-      ref={cover}
       className="fixed inset-0 z-100 overflow-hidden bg-background font-(family-name:--section-body) text-foreground select-none"
       exit={{ opacity: 0 }}
       transition={{ duration: fadeSeconds, ease: "easeOut" }}
