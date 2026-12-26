@@ -4,7 +4,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
 
 ## General
 
-- each Core section should have a unique animation/transition to it
 - Every component should be reusable and not hard coded
 
 ## Home
@@ -80,14 +79,6 @@ Things on the personal homepage:
 - maybe tv or anime, but I don't really watch anymore
 - idk maybe just a page that just has whatever I felt like sharing that day
 
-## Tools
-
-- transition into tools is everything goes dark then two wires connect and spark and the page becomes visible before the wires go downward
-
-## Projects
-
-- transition into projects should be less personalized(since it will also be for each case study) left and right sides curtain close in the color of the primary projects color.
-
 ## Reactivity
 
 - it's called React for a reason for anything that is clickable make it change colors on hover or make it pulse or animate in some way
@@ -106,16 +97,13 @@ Things on the personal homepage:
 - Sound effects and sound design(mute button needed)
 - add some corrections to mobile Nav Bar, put the krish544 icon or text at the top of there as well as a way to go to the home page
 - make the projects case studies have an optional carousel on multiple images
-- Every personalized transition
 
 ## QOL
 
-- custom cursors
 - Add back arrow for every thing thats a tool or game(basically make a shell for every future game or tool that will have this back arrow)
 - Add fade in for cards on home page
 - Animation to ease into every hover effect
 - add all hover and animations
-- make skill cards have reaction on hover
 - add sound effects for plushies spawning in
 
 ## Optional extras
