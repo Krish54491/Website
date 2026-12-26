@@ -25,6 +25,7 @@ Everything here was moved out of [Frontend Changes.md](Frontend%20Changes.md) on
 ## Home
 
 - Home should have jolteon colors
+- On inital load of Home page animation of Jolteon getting zapped and turning into plush jolteon
 - Should have an introduction of myself like https://www.radnaabazar.com/en/personal
 - Account related things should follow Home color scheme
 - Account setup doesn't need much changes, but needs TOS to be a react modal and after logging in/registering account needs to send back to page user was at before needing to sign in/register
@@ -33,6 +34,8 @@ Everything here was moved out of [Frontend Changes.md](Frontend%20Changes.md) on
 
 ## Games
 
+- transition to it is gamecube starting intro like this: https://gcintro.toomuchofheaven.com <br>
+  but without the controls and maybe a bit sped up, but getting it working is the priority for now.
 - Current Card Setup is fine, but lets remove the Video Part and make the thumbnails change based on light and dark mode
 - add some drop shadow thats the primary color of the section and make it bigger/higher opacity on hover like https://sumanthsamala.com/projects
   ![alt text](image.png)

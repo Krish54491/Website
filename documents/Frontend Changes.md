@@ -9,7 +9,6 @@ Finished items get moved to [Completed Frontend Changes.md](Completed%20Frontend
 
 ## Home
 
-- On inital load of Home page animation of Jolteon getting zapped and turning into plush jolteon
 - transition is a 5 star pull animation(probably going to be wuthering waves or genshin impact's) that ends with pulling jolteon plush splash art before clearing for the actual page
 - Frontpage should have (in order, the Header/Summary on top is done)
   - About Me(might make into a bento instead)  
@@ -82,11 +81,6 @@ Things on the personal homepage:
 - Manga read and rankings
 - maybe tv or anime, but I don't really watch anymore
 - idk maybe just a page that just has whatever I felt like sharing that day
-
-## Games
-
-- transition to it is gamecube starting intro like this: https://gcintro.toomuchofheaven.com <br>
-  but without the controls and maybe a bit sped up, but getting it working is the priority for now.
 
 ## Tools
 

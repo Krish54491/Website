@@ -1,12 +1,14 @@
 import GamesTransition from "../../components/transitions/GamesTransition";
+import { ReplayButton, useIntro } from "../../components/transitions/SectionIntro";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ItemGrid from "../../components/ui/ItemGrid";
 import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.webp";
 import { games } from "../config/gamesConfig";
 
 export default function Games() {
+  const intro = useIntro("games");
   return (
-    <GamesTransition>
+    <GamesTransition intro={intro}>
       <main className="section-page relative isolate mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {/* Lugia decal: shadow colors in light mode, normal colors in dark mode */}
         <div
@@ -34,7 +36,16 @@ export default function Games() {
             />
           </svg>
         </div>
-        <SectionHeading as="h1" title="Games" align="center" />
+        {/* the left padding is as wide as the button + gap so the title stays centered */}
+        <div className="mb-6 flex items-center justify-center gap-3 pl-14 sm:mb-8">
+          <SectionHeading
+            as="h1"
+            title="Games"
+            align="center"
+            className="mb-0! sm:mb-0!"
+          />
+          <ReplayButton onReplay={intro.replay} />
+        </div>
         <ItemGrid
           items={games}
           emptyMessage="No Games"

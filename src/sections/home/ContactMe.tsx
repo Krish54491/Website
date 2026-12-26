@@ -5,7 +5,6 @@ import {
   type ReactNode,
   type SubmitEvent,
 } from "react";
-import HomeTransition from "../../components/transitions/HomeTransition";
 import SectionHeading from "../../components/ui/SectionHeading";
 import CopyButton from "../../components/ui/CopyButton";
 import { CONTACT_INFO } from "../utils/constants.ts";
@@ -144,7 +143,7 @@ export default function ContactMe() {
   }
 
   return (
-    <HomeTransition>
+    <>
       <main className="section-page mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <SectionHeading as="h1" eyebrow="Say hi" title="Contact me" />
         <form className="my-8" onSubmit={handleSubmit}>
@@ -213,6 +212,6 @@ export default function ContactMe() {
           <EmailRow />
         </form>
       </main>
-    </HomeTransition>
+    </>
   );
 }

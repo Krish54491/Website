@@ -1,4 +1,8 @@
 import HomeTransition from "../../components/transitions/HomeTransition";
+import {
+  ReplayButton,
+  useIntro,
+} from "../../components/transitions/SectionIntro";
 import SectionHeading from "../../components/ui/SectionHeading";
 import {
   WhirlpoolConicButton,
@@ -133,6 +137,7 @@ export default function FrontPage() {
   const [clicked, setClicked] = useState(false);
   const [photo, setPhoto] = useState(HERO.avatar);
   const profileImg = useRef();
+  const intro = useIntro("home");
   useEffect(() => {
     initializeRenderer(); //Initialize Matter.js objects
     window.addEventListener("scroll", handleScroll);
@@ -534,8 +539,15 @@ export default function FrontPage() {
     // on clicks after that idk yet
   };
 
+  // the intro ends on the plush, so put it back in case the photo got swapped (clicking it works again too)
+  const replayIntro = () => {
+    setPhoto(HERO.avatar);
+    setClicked(false);
+    intro.replay();
+  };
+
   return (
-    <HomeTransition>
+    <HomeTransition intro={intro} avatar={profileImg} plush={HERO.avatar}>
       <div ref={canvas} className="pointer-events-none fixed inset-0 z-0" />
       {/* relative + z-10 puts all the content above the canvas, bg-transparent so
           .section-page's background doesn't hide it (body already has the same bg) */}
@@ -579,6 +591,10 @@ export default function FrontPage() {
               ref={profileImg}
             />
             <PlushSpawner onSpawn={addPlushie} />
+            <ReplayButton
+              onReplay={replayIntro}
+              className="absolute -top-1 -right-1 sm:top-1 sm:right-1"
+            />
           </div>
         </section>
         {/* About me area */}

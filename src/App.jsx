@@ -24,6 +24,7 @@ import Account from "./sections/home/Account.jsx";
 import { NO_COMMENTS_PAGES } from "./sections/utils/constants.ts";
 import { getSection } from "./sections/utils/section.ts";
 import { startScoreSync } from "./sections/utils/scores.ts";
+import { preloadGamesTransition } from "./components/transitions/GamesTransition.tsx";
 import FrontPage from "./sections/home/FrontPage.jsx";
 import Project from "./sections/projects/Projects.jsx";
 import ProjectCaseStudy from "./sections/projects/ProjectCaseStudy.tsx";
@@ -40,6 +41,12 @@ function App() {
     document.documentElement.dataset.section = getSection(pathname);
   }, [pathname]);
   useEffect(() => startScoreSync(), []);
+  // get the games intro ready in the background, after the home intro (about 4s) so it doesn't stutter
+  useEffect(() => {
+    if (navigator.connection?.saveData) return;
+    const timer = setTimeout(preloadGamesTransition, 4500);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     // min-h-dvh + flex-col with a flex-1 main keeps the footer pinned to the bottom on short pages
     <div className="flex min-h-dvh flex-col">
