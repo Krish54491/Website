@@ -1,5 +1,8 @@
 import GamesTransition from "../../components/transitions/GamesTransition";
-import { ReplayButton, useIntro } from "../../components/transitions/SectionIntro";
+import {
+  ReplayButton,
+  useIntro,
+} from "../../components/transitions/SectionIntro";
 import SectionHeading from "../../components/ui/SectionHeading";
 import ItemGrid from "../../components/ui/ItemGrid";
 import placeholderImage from "../../assets/tools/thumbnails/Placeholder Image.webp";
